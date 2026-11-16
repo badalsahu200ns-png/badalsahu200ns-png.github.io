@@ -550,6 +550,44 @@ class SoundEngine {
       osc.stop(noteTime + 1.3);
     });
   }
+
+  public playTouchdown() {
+    const ctx = this.initContext();
+    if (!ctx || this.isMuted) return;
+    const now = ctx.currentTime;
+
+    // 1. Hydraulic Clamps Thud
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(45, now + 0.35);
+
+    gain.gain.setValueAtTime(0.3 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain!);
+    osc.start(now);
+    osc.stop(now + 0.45);
+
+    // 2. High-Tech Confirmation Chime
+    [523.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+      const chimeOsc = ctx.createOscillator();
+      const chimeGain = ctx.createGain();
+      const t = now + 0.15 + idx * 0.07;
+      chimeOsc.type = 'sine';
+      chimeOsc.frequency.setValueAtTime(freq, t);
+      chimeGain.gain.setValueAtTime(0.01, t);
+      chimeGain.gain.linearRampToValueAtTime(0.14 * this.sfxVolume, t + 0.02);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+
+      chimeOsc.connect(chimeGain);
+      chimeGain.connect(this.sfxGain!);
+      chimeOsc.start(t);
+      chimeOsc.stop(t + 0.95);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();

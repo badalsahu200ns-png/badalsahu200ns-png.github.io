@@ -9,6 +9,9 @@ import { trackVisitorArrival } from '../services/visitorNotification';
 
 interface SolarSystemEntryProps {
   onComplete: (visitorName: string) => void;
+  onPhaseAArrival?: (visitorName: string) => void;
+  onProgressUpdate?: (stage: 'auth' | 'checklist' | 'countdown' | 'travel' | 'arrival', progress: number) => void;
+  hide3DCanvas?: boolean;
 }
 
 const STORAGE_KEY = 'badal_visitor_name';
@@ -33,7 +36,12 @@ function sanitizePilotName(input: string): string {
     .slice(0, 24);
 }
 
-export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
+export function SolarSystemEntry({
+  onComplete,
+  onPhaseAArrival,
+  onProgressUpdate,
+  hide3DCanvas = false,
+}: SolarSystemEntryProps) {
   // Stages: auth -> checklist -> countdown -> travel -> arrival
   const [stage, setStage] = useState<'auth' | 'checklist' | 'countdown' | 'travel' | 'arrival'>('auth');
   const [visitorName, setVisitorName] = useState<string>(() => {
@@ -104,8 +112,12 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
     }
     trackVisitorArrival(finalName);
     soundEngine.playConfirm();
-    onComplete(finalName);
-  }, [visitorName, inputVal, onComplete]);
+    if (onPhaseAArrival) {
+      onPhaseAArrival(finalName);
+    } else {
+      onComplete(finalName);
+    }
+  }, [visitorName, inputVal, onPhaseAArrival, onComplete]);
 
   // Transition from 'checklist' to 'countdown' after system checklist inspection
   useEffect(() => {
@@ -192,11 +204,16 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
 
       setFlightProgress((prev) => {
         const next = prev + increment;
-        if (next >= 0.95) {
-          setStage('arrival');
-        }
         if (next >= 1.0) {
+          if (onPhaseAArrival) {
+            onPhaseAArrival(visitorName || inputVal || 'PILOT');
+          } else {
+            setStage('arrival');
+          }
           return 1.0;
+        }
+        if (next >= 0.95 && !onPhaseAArrival) {
+          setStage('arrival');
         }
         return next;
       });
@@ -235,26 +252,34 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
       ? (countdownVal === 0 ? 0.09 : 0.06)
       : flightProgress;
 
+  useEffect(() => {
+    onProgressUpdate?.(stage, sceneProgress);
+  }, [stage, sceneProgress, onProgressUpdate]);
+
   return (
     <div
       onMouseMove={handleMouseMove}
       onWheel={handleWheel}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#020408] text-white select-none font-sans"
+      className={`fixed inset-0 z-50 overflow-hidden text-white select-none font-sans ${hide3DCanvas ? 'bg-transparent pointer-events-none' : 'bg-[#020408]'}`}
     >
       {/* 1. 3D Background Spacecraft Flight & Universe */}
-      <WebGLErrorBoundary
-        fallback={
-          <div className="absolute inset-0 bg-gradient-to-b from-[#020408] via-[#050c18] to-[#020408] flex items-center justify-center font-mono text-emerald-400">
-            [3D ENGINE FALLBACK // TRANSIT ACTIVE]
-          </div>
-        }
-      >
-        <CinematicSpaceflightScene
-          progress={sceneProgress}
-          mouseOffset={mouseOffset}
-          reducedMotion={prefersReducedMotion}
-        />
-      </WebGLErrorBoundary>
+      {!hide3DCanvas && (
+        <WebGLErrorBoundary
+          fallback={
+            <div className="absolute inset-0 bg-gradient-to-b from-[#020408] via-[#050c18] to-[#020408] flex items-center justify-center font-mono text-emerald-400">
+              [3D ENGINE FALLBACK // TRANSIT ACTIVE]
+            </div>
+          }
+        >
+          <CinematicSpaceflightScene
+            stage={stage}
+            flightProgress={sceneProgress}
+            landingProgress={0}
+            mouseOffset={mouseOffset}
+            reducedMotion={prefersReducedMotion}
+          />
+        </WebGLErrorBoundary>
+      )}
 
       {/* 2. Top Sovereign Command HUD */}
       <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-[#020408]/90 via-[#020408]/40 to-transparent pointer-events-none">
@@ -330,7 +355,7 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
 
       {/* 3. STEP 01: PILOT AUTHORIZATION PROTOCOL (Spacecraft Console) */}
       {stage === 'auth' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
           <div className="max-w-lg w-full p-6 sm:p-8 rounded-2xl border border-emerald-500/30 bg-[#070b14]/90 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative overflow-hidden">
             
             {/* Ambient Tech Glows */}
@@ -437,7 +462,7 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
 
       {/* 4. STEP 02: PRE-LAUNCH SYSTEMS VERIFICATION CHECKLIST */}
       {stage === 'checklist' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
           <div className="max-w-md w-full p-6 sm:p-8 rounded-2xl border border-cyan-500/40 bg-[#070b14]/95 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,229,255,0.25)] relative overflow-hidden animate-fade-in">
             
             {/* Mission Console Header */}
@@ -518,7 +543,7 @@ export function SolarSystemEntry({ onComplete }: SolarSystemEntryProps) {
 
       {/* 5. STEP 03: ANIMATED COUNTDOWN */}
       {stage === 'countdown' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
           <div className="text-center flex flex-col items-center">
             <div className="font-mono text-xs text-cyan-400 tracking-widest uppercase mb-4 animate-pulse">
               [ LAUNCH SEQUENCE ENGAGED ]

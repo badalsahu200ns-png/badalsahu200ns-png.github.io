@@ -3,27 +3,27 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { DestinationConfig } from './TransportationConfig';
 
-// 9 Dedicated Realistic 3D Vehicles (NO shared rocket, NO 2D flat elements)
+// 9 Dedicated Realistic 3D Vehicles (Prompt Specification)
 import { ExecutiveHovercraft3D } from './vehicles/ExecutiveHovercraft3D';
 import { ScoutDrone3D } from './vehicles/ScoutDrone3D';
 import { MaglevTrain3D } from './vehicles/MaglevTrain3D';
-import { AutonomousTransport3D } from './vehicles/AutonomousTransport3D';
-import { SmartTransitVehicle3D } from './vehicles/SmartTransitVehicle3D';
-import { AerialTransport3D } from './vehicles/AerialTransport3D';
-import { AutonomousTechVehicle3D } from './vehicles/AutonomousTechVehicle3D';
+import { SpaceExplorer3D } from './vehicles/SpaceExplorer3D';
+import { ResearchSubmarine3D } from './vehicles/ResearchSubmarine3D';
+import { HighAltitudeBalloon3D } from './vehicles/HighAltitudeBalloon3D';
+import { ExpeditionBike3D } from './vehicles/ExpeditionBike3D';
 import { NeuralTransitPod3D } from './vehicles/NeuralTransitPod3D';
-import { PremiumElectricVehicle3D } from './vehicles/PremiumElectricVehicle3D';
+import { AerialTransport3D } from './vehicles/AerialTransport3D';
 
 // 9 Dedicated 3D Environments
 import { SkylineEnvironment3D } from './environments/SkylineEnvironment3D';
 import { InnovationLabEnvironment3D } from './environments/InnovationLabEnvironment3D';
 import { MaglevTunnelEnvironment3D } from './environments/MaglevTunnelEnvironment3D';
-import { AutonomousHighwayEnvironment3D } from './environments/AutonomousHighwayEnvironment3D';
-import { EducationalCampusEnvironment3D } from './environments/EducationalCampusEnvironment3D';
+import { ProjectUniverseEnvironment3D } from './environments/ProjectUniverseEnvironment3D';
+import { OceanDepthEnvironment3D } from './environments/OceanDepthEnvironment3D';
 import { StratosphereEnvironment3D } from './environments/StratosphereEnvironment3D';
 import { DigitalTerrainEnvironment3D } from './environments/DigitalTerrainEnvironment3D';
 import { NeuralNetworkEnvironment3D } from './environments/NeuralNetworkEnvironment3D';
-import { OrbitalDockEnvironment3D } from './environments/OrbitalDockEnvironment3D';
+import { AutonomousHighwayEnvironment3D } from './environments/AutonomousHighwayEnvironment3D';
 
 interface TransportationSceneProps {
   config: DestinationConfig;
@@ -34,6 +34,15 @@ interface TransportationSceneProps {
 
 /**
  * Vehicle Factory: strictly guarantees that each portfolio section gets its dedicated 3D vehicle
+ * 01 HOVERCRAFT -> profile
+ * 02 DRONE -> internships
+ * 03 TRAIN -> experience
+ * 04 SPACECRAFT -> projects
+ * 05 SUBMARINE -> education
+ * 06 BALLOON -> certifications
+ * 07 MOTORCYCLE -> core-skills
+ * 08 TRANSIT POD -> technical-skills
+ * 09 JET -> contact
  */
 function VehicleRenderer({
   tabId,
@@ -54,17 +63,17 @@ function VehicleRenderer({
     case 'experience':
       return <MaglevTrain3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'projects':
-      return <AutonomousTransport3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
+      return <SpaceExplorer3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'education':
-      return <SmartTransitVehicle3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
+      return <ResearchSubmarine3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'certifications':
-      return <AerialTransport3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
+      return <HighAltitudeBalloon3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'core-skills':
-      return <AutonomousTechVehicle3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
+      return <ExpeditionBike3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'technical-skills':
       return <NeuralTransitPod3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     case 'contact':
-      return <PremiumElectricVehicle3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
+      return <AerialTransport3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
     default:
       return <ExecutiveHovercraft3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
   }
@@ -90,9 +99,9 @@ function EnvironmentRenderer({
     case 'experience':
       return <MaglevTunnelEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     case 'projects':
-      return <AutonomousHighwayEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
+      return <ProjectUniverseEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     case 'education':
-      return <EducationalCampusEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
+      return <OceanDepthEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     case 'certifications':
       return <StratosphereEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     case 'core-skills':
@@ -100,7 +109,7 @@ function EnvironmentRenderer({
     case 'technical-skills':
       return <NeuralNetworkEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     case 'contact':
-      return <OrbitalDockEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
+      return <AutonomousHighwayEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
     default:
       return <SkylineEnvironment3D travelProgress={progress} reducedMotion={reducedMotion} />;
   }

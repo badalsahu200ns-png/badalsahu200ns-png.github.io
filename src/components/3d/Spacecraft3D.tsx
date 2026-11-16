@@ -7,12 +7,16 @@ interface Spacecraft3DProps {
   throttle?: number; // 0 to 1
   banking?: { x: number; y: number }; // mouse offset -1 to 1
   reducedMotion?: boolean;
+  landingGear?: number; // 0 (retracted) to 1 (fully deployed)
+  reentryGlow?: number; // 0 to 1 re-entry plasma effect
 }
 
 export function Spacecraft3D({
   throttle = 0.8,
   banking = { x: 0, y: 0 },
   reducedMotion = false,
+  landingGear = 0,
+  reentryGlow = 0,
 }: Spacecraft3DProps) {
   const shipGroupRef = useRef<THREE.Group>(null);
   const leftExhaustRef = useRef<THREE.Mesh>(null);
@@ -406,6 +410,99 @@ export function Spacecraft3D({
         intensity={5.5}
         distance={10}
       />
+
+      {/* 12. Atmospheric Re-entry Plasma Sheath Glow (Active during Phase B descent) */}
+      {reentryGlow > 0.05 && (
+        <group>
+          <mesh position={[0, 0, -1.0]}>
+            <cylinderGeometry args={[0.42, 1.15, 5.0, 16]} />
+            <meshBasicMaterial
+              color="#f97316"
+              transparent
+              opacity={reentryGlow * 0.45}
+              blending={THREE.AdditiveBlending}
+              side={THREE.BackSide}
+            />
+          </mesh>
+          <pointLight
+            position={[0, 0, -2.5]}
+            color="#ff6b00"
+            intensity={reentryGlow * 6.0}
+            distance={15}
+          />
+        </group>
+      )}
+
+      {/* 13. Deployable Hydraulic Landing Gear Struts & Footpads (Active during approach & touchdown) */}
+      {landingGear > 0.05 && (
+        <group>
+          {/* Front Left Strut */}
+          <group
+            position={[-0.7, -0.2 - landingGear * 0.45, -0.4]}
+            rotation={[landingGear * 0.35, 0, -landingGear * 0.25]}
+          >
+            <mesh material={blackDetailMaterial}>
+              <cylinderGeometry args={[0.04, 0.04, 0.9, 8]} />
+            </mesh>
+            {/* Hydraulic Piston */}
+            <mesh material={lightGrayAlloy} position={[0, -0.35, 0]}>
+              <cylinderGeometry args={[0.025, 0.025, 0.4, 8]} />
+            </mesh>
+            {/* Magnetic Contact Footpad */}
+            <mesh material={tungstenEngineMaterial} position={[0, -0.55, 0]}>
+              <cylinderGeometry args={[0.16, 0.18, 0.08, 12]} />
+            </mesh>
+          </group>
+
+          {/* Front Right Strut */}
+          <group
+            position={[0.7, -0.2 - landingGear * 0.45, -0.4]}
+            rotation={[landingGear * 0.35, 0, landingGear * 0.25]}
+          >
+            <mesh material={blackDetailMaterial}>
+              <cylinderGeometry args={[0.04, 0.04, 0.9, 8]} />
+            </mesh>
+            <mesh material={lightGrayAlloy} position={[0, -0.35, 0]}>
+              <cylinderGeometry args={[0.025, 0.025, 0.4, 8]} />
+            </mesh>
+            <mesh material={tungstenEngineMaterial} position={[0, -0.55, 0]}>
+              <cylinderGeometry args={[0.16, 0.18, 0.08, 12]} />
+            </mesh>
+          </group>
+
+          {/* Rear Left Strut */}
+          <group
+            position={[-0.8, -0.2 - landingGear * 0.45, 1.2]}
+            rotation={[-landingGear * 0.35, 0, -landingGear * 0.25]}
+          >
+            <mesh material={blackDetailMaterial}>
+              <cylinderGeometry args={[0.04, 0.04, 0.9, 8]} />
+            </mesh>
+            <mesh material={lightGrayAlloy} position={[0, -0.35, 0]}>
+              <cylinderGeometry args={[0.025, 0.025, 0.4, 8]} />
+            </mesh>
+            <mesh material={tungstenEngineMaterial} position={[0, -0.55, 0]}>
+              <cylinderGeometry args={[0.16, 0.18, 0.08, 12]} />
+            </mesh>
+          </group>
+
+          {/* Rear Right Strut */}
+          <group
+            position={[0.8, -0.2 - landingGear * 0.45, 1.2]}
+            rotation={[-landingGear * 0.35, 0, landingGear * 0.25]}
+          >
+            <mesh material={blackDetailMaterial}>
+              <cylinderGeometry args={[0.04, 0.04, 0.9, 8]} />
+            </mesh>
+            <mesh material={lightGrayAlloy} position={[0, -0.35, 0]}>
+              <cylinderGeometry args={[0.025, 0.025, 0.4, 8]} />
+            </mesh>
+            <mesh material={tungstenEngineMaterial} position={[0, -0.55, 0]}>
+              <cylinderGeometry args={[0.16, 0.18, 0.08, 12]} />
+            </mesh>
+          </group>
+        </group>
+      )}
 
     </group>
   );

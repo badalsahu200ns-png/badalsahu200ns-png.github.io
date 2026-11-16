@@ -79,12 +79,19 @@ const CAPABILITIES = [
 
 interface GameTitleScreenProps {
   onSelectSection: (sectionId: string) => void;
+  onEnterCareerWorld?: () => void;
   onResumeClick: () => void;
   visitorName?: string;
   isActive?: boolean;
 }
 
-export function GameTitleScreen({ onSelectSection, onResumeClick, visitorName, isActive = true }: GameTitleScreenProps) {
+export function GameTitleScreen({
+  onSelectSection,
+  onEnterCareerWorld,
+  onResumeClick,
+  visitorName,
+  isActive = true,
+}: GameTitleScreenProps) {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -451,11 +458,24 @@ export function GameTitleScreen({ onSelectSection, onResumeClick, visitorName, i
 
           {/* Action CTAs */}
           <div className="flex flex-wrap items-center gap-3">
+            {onEnterCareerWorld && (
+              <button
+                onClick={() => {
+                  soundEngine.playConfirm();
+                  onEnterCareerWorld();
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-mono text-xs sm:text-sm font-black tracking-widest uppercase transition-all duration-300 shadow-[0_0_30px_rgba(16,185,129,0.5)] hover:shadow-[0_0_45px_rgba(16,185,129,0.8)] cursor-pointer group transform hover:-translate-y-0.5"
+              >
+                <span>ENTER CAREER WORLD</span>
+                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </button>
+            )}
+
             <button
               onClick={() => onSelectSection('projects')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-bold tracking-wider transition-all duration-300 shadow-[0_0_20px_rgba(118,255,3,0.3)] hover:shadow-[0_0_30px_rgba(118,255,3,0.5)]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/20 hover:border-emerald-400/80 bg-white/[0.03] hover:bg-emerald-500/10 text-slate-200 hover:text-emerald-300 font-mono text-xs tracking-wider transition-all duration-300"
             >
-              <Compass className="w-4 h-4" />
+              <Compass className="w-4 h-4 text-emerald-400" />
               <span>EXPLORE PROJECTS</span>
             </button>
 
