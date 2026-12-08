@@ -57,10 +57,10 @@ export function HudHeader({
               type="button"
               onClick={onBackToMenu}
               className="group flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-mono text-xs tracking-wider transition-all duration-200 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)] shrink-0"
-              aria-label="Return to BADAL'S WORLD 2.0 Navigation Hub"
+              aria-label="Return to BADAL'S WORLD 2.0 Home"
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-              <span className="font-bold">BACK TO WORLD</span>
+              <span className="font-bold">BACK TO HOME</span>
               <kbd className="hidden md:inline-block px-1.5 py-0.2 bg-black/50 border border-white/20 rounded text-[10px] text-slate-400">
                 ESC
               </kbd>
@@ -162,3 +162,4 @@ export function HudHeader({
     </header>
   );
 }
+

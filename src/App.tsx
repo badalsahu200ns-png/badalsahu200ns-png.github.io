@@ -5,7 +5,6 @@ import { SolarSystemEntry } from './components/SolarSystemEntry';
 import { HudHeader } from './components/HudHeader';
 import { HudFooter } from './components/HudFooter';
 import { GameTitleScreen } from './components/GameTitleScreen';
-import { WorldNavigationHub } from './components/WorldNavigationHub';
 import { RocketLandingHUD } from './components/RocketLandingHUD';
 import { ResumeModal } from './components/ResumeModal';
 import { CinematicSpaceflightScene, type CinematicFlightStage } from './components/3d/CinematicSpaceflightScene';
@@ -75,33 +74,19 @@ export function App() {
 
   // Active section & exploration completion progress
   const [currentSection, setCurrentSection] = useState<string | null>(initialSection);
-  const [completedMissions, setCompletedMissions] = useState<string[]>(() => {
-    const base = initialSection ? [initialSection] : [];
-    if (typeof window === 'undefined') return base;
-    try {
-      const saved = JSON.parse(localStorage.getItem('badal_completed_missions') || '[]');
-      if (Array.isArray(saved)) {
-        return Array.from(new Set([...saved, ...base]));
-      }
-    } catch {
-      // ignore
-    }
-    return base;
-  });
   const [resumeOpen, setResumeOpen] = useState<boolean>(false);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
   const markMissionCompleted = useCallback((sectionId: string) => {
-    setCompletedMissions((prev) => {
-      if (prev.includes(sectionId)) return prev;
-      const next = [...prev, sectionId];
-      try {
-        localStorage.setItem('badal_completed_missions', JSON.stringify(next));
-      } catch {
-        // ignore
+    try {
+      const saved = JSON.parse(localStorage.getItem('badal_completed_missions') || '[]');
+      const completed = Array.isArray(saved) ? saved : [];
+      if (!completed.includes(sectionId)) {
+        localStorage.setItem('badal_completed_missions', JSON.stringify([...completed, sectionId]));
       }
-      return next;
-    });
+    } catch {
+      // Continue without persisting when storage is unavailable.
+    }
   }, []);
 
   // Mouse move tracking for 3D parallax
@@ -125,7 +110,7 @@ export function App() {
       setJourneyState('DESTINATION_ACTIVE');
     } else {
       setCurrentSection(null);
-      setJourneyState((prev) => (prev === 'DESTINATION_ACTIVE' ? 'WORLD_ACTIVE' : prev));
+      setJourneyState((prev) => (prev === 'DESTINATION_ACTIVE' ? 'PILOT_WELCOME' : prev));
     }
   }, []);
 
@@ -153,9 +138,11 @@ export function App() {
   // Primary CTA: ENTER CAREER WORLD -> trigger Phase B landing
   const handleEnterCareerWorld = useCallback(() => {
     soundEngine.playConfirm();
-    setLandingProgress(0);
-    setJourneyState('LANDING');
-  }, []);
+    setCurrentSection('profile');
+    setJourneyState('DESTINATION_ACTIVE');
+    if (window.location.hash !== '#profile') window.location.hash = 'profile';
+    markMissionCompleted('profile');
+  }, [markMissionCompleted]);
 
   // Phase B landing animation loop (10.0 seconds continuous touchdown)
   useEffect(() => {
@@ -204,10 +191,10 @@ export function App() {
     markMissionCompleted(sectionId);
   }, [markMissionCompleted]);
 
-  // BACK TO WORLD: Close destination and return to the active 3D world hub
+  // BACK TO HOME: Close a destination and return to the welcome portfolio screen.
   const handleBackToMenu = useCallback(() => {
     setCurrentSection(null);
-    setJourneyState('WORLD_ACTIVE');
+    setJourneyState('PILOT_WELCOME');
     if (window.location.hash) {
       history.pushState(null, '', window.location.pathname);
     }
@@ -333,7 +320,7 @@ export function App() {
       {/* 4. MAIN INTERACTIVE AREA */}
       <main className="relative z-10 transition-opacity duration-300">
         {/* PILOT WELCOME PAGE: GameTitleScreen over BADAL//001 Planetary Arrival */}
-        {journeyState === 'PILOT_WELCOME' && (
+        {(journeyState === 'PILOT_WELCOME' || journeyState === 'WORLD_ACTIVE') && (
           <div className="animate-fade-in">
             <GameTitleScreen
               onSelectSection={handleSelectSection}
@@ -341,18 +328,6 @@ export function App() {
               onResumeClick={() => setResumeOpen(true)}
               visitorName={visitorName}
               isActive={true}
-            />
-          </div>
-        )}
-
-        {/* WORLD ACTIVE: DIRECT NAVIGATION TO ALL 9 PORTFOLIO DESTINATIONS */}
-        {journeyState === 'WORLD_ACTIVE' && !currentSection && (
-          <div className="animate-fade-in">
-            <WorldNavigationHub
-              onSelectSection={handleSelectSection}
-              onResumeClick={() => setResumeOpen(true)}
-              visitorName={visitorName}
-              completedMissions={completedMissions}
             />
           </div>
         )}
@@ -410,3 +385,4 @@ export function App() {
 }
 
 export default App;
+
