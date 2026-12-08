@@ -30,13 +30,15 @@ export type IssuerFilter = (typeof ISSUER_FILTERS)[number];
 
 export const CERTIFICATION_CATEGORIES = [
   'All Credentials',
-  'Marketing & Business',
-  'Data Analytics & Excel',
-  'Artificial Intelligence & Generative AI',
-  'Cloud & Google Cloud',
-  'Software, Cybersecurity & Technology',
-  'Strategy & Consulting Simulations',
-  'Law & Professional Development',
+  'Artificial Intelligence',
+  'Generative AI',
+  'Google Cloud',
+  'Data Analytics',
+  'Cybersecurity',
+  'Business & Strategy',
+  'Marketing',
+  'Consulting',
+  'Professional Development',
 ] as const;
 
 export type CertificationCategory = (typeof CERTIFICATION_CATEGORIES)[number];
@@ -52,6 +54,8 @@ export interface CertificationRecord {
   verificationUrl: string;
   credentialUrl: string;
   certificateImage?: string | null;
+  organization?: string;
+  platform?: string;
   categories: string[];
   category: string;
   credentialType: CredentialType;
@@ -70,6 +74,8 @@ interface RawCert {
   credentialId?: string | null;
   credentialUrl?: string | null;
   certificateImage?: string | null;
+  organization?: string;
+  platform?: string;
   verificationUrl?: string | null;
   status?: string;
   category: string;
@@ -170,25 +176,28 @@ function inferIssuerFilters(raw: RawCert): IssuerFilter[] {
 }
 
 function inferCategories(raw: RawCert): string[] {
-  const cats = new Set<string>([raw.category]);
+  const cats = new Set<string>();
   const lowerName = raw.name.toLowerCase();
-  if (lowerName.includes('analytics') || lowerName.includes('excel')) {
-    cats.add('Data Analytics & Excel');
-  }
+  const hasAi = /\b(ai|artificial intelligence|machine learning)\b/.test(lowerName);
+  const hasGenerativeAi = /generative|gen ai|gemini|claude|prompt|agentic/.test(lowerName);
+  if (hasAi) cats.add('Artificial Intelligence');
+  if (hasGenerativeAi) cats.add('Generative AI');
   if (
-    lowerName.includes('ai') ||
-    lowerName.includes('prompt') ||
-    lowerName.includes('gemini') ||
-    lowerName.includes('claude')
-  ) {
-    cats.add('Artificial Intelligence & Generative AI');
+    lowerName.includes('google cloud') ||
+    raw.issuer.toLowerCase().includes('google cloud') ||
+    (raw.verificationUrl || '').includes('skills.google')
+  ) cats.add('Google Cloud');
+  if (/analytics|data analyst|data analysis|excel|big data/.test(lowerName)) cats.add('Data Analytics');
+  if (/cyber|security|threat/.test(lowerName)) cats.add('Cybersecurity');
+  if (/business|strategy|negotiation|management|six sigma|leadership/.test(lowerName)) {
+    cats.add('Business & Strategy');
   }
-  if (lowerName.includes('google cloud') || (raw.verificationUrl || '').includes('skills.google')) {
-    cats.add('Cloud & Google Cloud');
+  if (/marketing|retailing|channel management/.test(lowerName)) cats.add('Marketing');
+  if (/consult|advisors/.test(lowerName)) cats.add('Consulting');
+  if (/professional|career|law|hackathon|foundations|fundamentals/.test(lowerName)) {
+    cats.add('Professional Development');
   }
-  if (lowerName.includes('cyber') || lowerName.includes('hackathon') || lowerName.includes('website')) {
-    cats.add('Software, Cybersecurity & Technology');
-  }
+  if (!cats.size) cats.add('Professional Development');
   return Array.from(cats);
 }
 
@@ -231,6 +240,12 @@ function buildDeduplicatedCertifications(): CertificationRecord[] {
       verificationUrl: url,
       credentialUrl: url,
       certificateImage: raw.certificateImage || null,
+      organization:
+        raw.organization ||
+        (raw.issuer === 'Forage' && raw.name.includes(' - ')
+          ? raw.name.split(' - ')[0]
+          : raw.issuer),
+      platform: raw.platform || (raw.issuer === 'Forage' ? 'Forage' : ''),
       categories: inferCategories(raw),
       category: raw.category,
       credentialType,
