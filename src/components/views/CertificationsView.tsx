@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import {
   certificationsDataList,
   ISSUER_FILTERS,
+  CERTIFICATION_CATEGORIES,
   GOOGLE_CLOUD_PUBLIC_PROFILE_URL,
   type IssuerFilter,
   type CertificationRecord,
@@ -37,6 +38,7 @@ const ISSUER_STYLES: Record<string, { border: string; badge: string; accent: str
 
 export function CertificationsView() {
   const [activeIssuer, setActiveIssuer] = useState<IssuerFilter>('ALL CREDENTIALS');
+  const [activeCategory, setActiveCategory] = useState<string>('All Credentials');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [selectedCert, setSelectedCert] = useState<CertificationRecord | null>(null);
@@ -56,6 +58,9 @@ export function CertificationsView() {
       const matchesIssuer =
         activeIssuer === 'ALL CREDENTIALS' || cert.issuerFilters.includes(activeIssuer);
       if (!matchesIssuer) return false;
+      const matchesCategory =
+        activeCategory === 'All Credentials' || cert.categories.includes(activeCategory);
+      if (!matchesCategory) return false;
       if (!query) return true;
       return (
         cert.title.toLowerCase().includes(query) ||
@@ -64,7 +69,7 @@ export function CertificationsView() {
         (cert.credentialId ? cert.credentialId.toLowerCase().includes(query) : false)
       );
     });
-  }, [activeIssuer, searchQuery]);
+  }, [activeCategory, activeIssuer, searchQuery]);
 
   const handleIssuerChange = (issuerFilter: IssuerFilter) => {
     setActiveIssuer(issuerFilter);
@@ -73,6 +78,11 @@ export function CertificationsView() {
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleCategoryChange = (category: string) => {
+    setActiveCategory(category);
     setVisibleCount(PAGE_SIZE);
   };
 
@@ -116,13 +126,29 @@ export function CertificationsView() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <a
+              href="https://www.credly.com/users/badal-kumar-sahu/badges/credly"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-400/50 bg-orange-500/15 hover:bg-orange-500/25 text-orange-200 font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-[0_0_20px_rgba(249,115,22,0.16)]"
+            >
+              <img
+                src="https://cdn.credly.com/assets/structure/logo-78b59f8114817c758ca965ed8f1a58a76a39b6fd70d031f771a9bbc581fcde65.svg"
+                alt="Credly"
+                className="h-4 w-auto max-w-16 object-contain"
+                loading="lazy"
+              />
+              <span>VIEW MY CREDLY BADGES</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+
+            <a
               href={GOOGLE_CLOUD_PUBLIC_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-[0_0_20px_rgba(16,185,129,0.2)]"
             >
               <Cloud className="w-4 h-4 text-emerald-400" />
-              <span>EXPLORE MY GOOGLE CLOUD BADGES</span>
+              <span>VIEW MY GOOGLE CLOUD SKILLS</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
 
@@ -130,6 +156,7 @@ export function CertificationsView() {
               type="button"
               onClick={() => {
                 setActiveIssuer('ALL CREDENTIALS');
+                setActiveCategory('All Credentials');
                 setSearchQuery('');
                 setVisibleCount(certificationsDataList.length);
               }}
@@ -180,7 +207,36 @@ export function CertificationsView() {
         </div>
       </div>
 
-      {/* 12 Issuer Filter Tabs */}
+      {/* Category Filter Tabs */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-xs text-slate-400 mr-1 select-none">
+          <Filter className="w-3.5 h-3.5 text-amber-400" />
+          CATEGORY:
+        </span>
+        {CERTIFICATION_CATEGORIES.map((category) => {
+          const count = category === 'All Credentials'
+            ? certificationsDataList.length
+            : certificationsDataList.filter((cert) => cert.categories.includes(category)).length;
+          const isActive = activeCategory === category;
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() => handleCategoryChange(category)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all duration-200 border flex items-center gap-1.5 cursor-pointer ${
+                isActive
+                  ? 'border-amber-400 bg-amber-500/15 text-amber-200 font-bold'
+                  : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-slate-200 hover:border-white/20 hover:bg-white/[0.06]'
+              }`}
+            >
+              <span>{category}</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/10">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Issuer Filter Tabs */}
       <div className="mb-8 flex flex-wrap items-center gap-2">
         <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-xs text-slate-400 mr-1 select-none">
           <Filter className="w-3.5 h-3.5 text-emerald-400" />

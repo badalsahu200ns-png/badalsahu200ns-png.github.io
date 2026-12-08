@@ -1,41 +1,17 @@
 /**
- * BADAL // 001 — REALISTIC 9-MODE TRANSPORTATION AUDIO ENGINE
- * Dual-layer acoustic system:
- * 1. Primary Layer: High-resolution stereo WAV audio files loaded from the explicit
- *    TransportationAudioManifest for each of the 9 transportation modes.
- * 2. Real-time Dynamic Pitch & Throttle modulation (syncs playback rate and filter cutoff).
- * 3. Fallback Synthesizer Layer: Procedural Web Audio API physical modeling if offline or pending decode.
- * 4. UI Sound FX Suite (playHover, playClick, playConfirm, playCountdownBeep, playLaunchIgnition, playArrivalChime).
+ * BADAL'S WORLD 2.0 — UI & CINEMATIC AUDIO ENGINE
+ * Provides synthesized Web Audio API sound effects for navigation, launch sequence,
+ * countdown telemetry, and destination arrival chimes with mute & volume memory.
  */
-
-import { TRANSPORTATION_AUDIO_MANIFEST, type ModeAudioDefinition } from '../components/transportation/TransportationAudioManifest';
-
-interface ActiveVehicleAudio {
-  tabId: string;
-  sourceNode: AudioBufferSourceNode | null;
-  gainNode: GainNode;
-  filterNode: BiquadFilterNode;
-  manifest: ModeAudioDefinition;
-  proceduralNodes?: {
-    oscillators: OscillatorNode[];
-    gains: GainNode[];
-    filters: BiquadFilterNode[];
-  };
-}
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
-  private vehicleMasterGain: GainNode | null = null;
 
   private isMuted: boolean = false;
   private masterVolume: number = 0.8;
   private sfxVolume: number = 0.85;
-
-  private currentVehicle: ActiveVehicleAudio | null = null;
-  private activeVehicleId: string | null = null;
-  private audioBufferCache: Map<string, AudioBuffer> = new Map();
   private noiseBuffer: AudioBuffer | null = null;
 
   constructor() {
@@ -60,14 +36,11 @@ class SoundEngine {
         this.ctx = new AudioCtx();
         this.masterGain = this.ctx.createGain();
         this.sfxGain = this.ctx.createGain();
-        this.vehicleMasterGain = this.ctx.createGain();
 
         this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : this.masterVolume, this.ctx.currentTime);
         this.sfxGain.gain.setValueAtTime(this.sfxVolume, this.ctx.currentTime);
-        this.vehicleMasterGain.gain.setValueAtTime(1.0, this.ctx.currentTime);
 
         this.sfxGain.connect(this.masterGain);
-        this.vehicleMasterGain.connect(this.masterGain);
         this.masterGain.connect(this.ctx.destination);
       }
     }
@@ -114,11 +87,6 @@ class SoundEngine {
     }
   }
 
-  public getActiveVehicleId(): string | null {
-    return this.activeVehicleId;
-  }
-
-  // Pre-calculated pink/brown noise buffer for air, thrusters, and mechanical friction
   private getNoiseBuffer(): AudioBuffer | null {
     const ctx = this.initContext();
     if (!ctx) return null;
@@ -142,251 +110,6 @@ class SoundEngine {
     this.noiseBuffer = buffer;
     return buffer;
   }
-
-  /**
-   * Loads or retrieves a cached stereo audio buffer for a given file path.
-   */
-  private async loadAudioBuffer(filePath: string): Promise<AudioBuffer | null> {
-    if (this.audioBufferCache.has(filePath)) {
-      return this.audioBufferCache.get(filePath)!;
-    }
-    const ctx = this.initContext();
-    if (!ctx) return null;
-
-    try {
-      const res = await fetch(filePath);
-      if (!res.ok) throw new Error(`Audio fetch failed: ${res.status}`);
-      const arrayBuffer = await res.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuffer);
-      this.audioBufferCache.set(filePath, decoded);
-      return decoded;
-    } catch (err) {
-      console.warn(`[SoundEngine] Could not load audio file ${filePath}, using procedural fallback:`, err);
-      return null;
-    }
-  }
-
-  private sessionCounter: number = 0;
-
-  // ==========================================
-  // VEHICLE AUDIO PLAYBACK (9 DISTINCT MODES)
-  // ==========================================
-
-  public async startVehicleAudio(tabId: string) {
-    const ctx = this.initContext();
-    if (!ctx) return;
-
-    // Immediately stop previous audio to prevent overlapping tracks
-    this.stopVehicleAudio();
-
-    const currentSession = ++this.sessionCounter;
-    const manifest = TRANSPORTATION_AUDIO_MANIFEST[tabId] || TRANSPORTATION_AUDIO_MANIFEST['profile'];
-    this.activeVehicleId = tabId;
-
-    const gainNode = ctx.createGain();
-    const filterNode = ctx.createBiquadFilter();
-    filterNode.type = 'lowpass';
-    filterNode.frequency.setValueAtTime(8000, ctx.currentTime);
-
-    // Initial smooth fade-in
-    gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
-    gainNode.gain.linearRampToValueAtTime(manifest.baseVolume, ctx.currentTime + 0.2);
-
-    filterNode.connect(gainNode);
-    gainNode.connect(this.vehicleMasterGain!);
-
-    const activeRecord: ActiveVehicleAudio = {
-      tabId,
-      sourceNode: null,
-      gainNode,
-      filterNode,
-      manifest,
-    };
-    this.currentVehicle = activeRecord;
-
-    // Attempt to load and play the authentic mode-specific audio file
-    const audioBuffer = await this.loadAudioBuffer(manifest.audioFilePath);
-
-    // Verify this is still the active session (not switched away while decoding)
-    if (this.sessionCounter !== currentSession || this.activeVehicleId !== tabId || this.currentVehicle !== activeRecord) {
-      return;
-    }
-
-    if (audioBuffer) {
-      const source = ctx.createBufferSource();
-      source.buffer = audioBuffer;
-      source.loop = manifest.loop;
-      source.playbackRate.setValueAtTime(manifest.throttlePitchRange[0], ctx.currentTime);
-      source.connect(filterNode);
-      source.start();
-      activeRecord.sourceNode = source;
-    } else {
-      // Graceful fallback to rich procedural physical modeling
-      this.startProceduralFallback(tabId, filterNode);
-    }
-  }
-
-  /**
-   * Dynamically adjusts playbackRate and filter resonance based on vehicle speed/throttle.
-   */
-  public updateVehicleThrottle(throttle: number, _progress: number) {
-    void _progress;
-    if (!this.currentVehicle || !this.ctx) return;
-    const { sourceNode, filterNode, manifest } = this.currentVehicle;
-    const now = this.ctx.currentTime;
-    const clampedThrottle = Math.max(0, Math.min(1.5, throttle));
-
-    // 1. Modulate primary file playback rate (pitch & tempo)
-    if (sourceNode) {
-      const [minPitch, maxPitch] = manifest.throttlePitchRange;
-      const targetRate = minPitch + clampedThrottle * (maxPitch - minPitch);
-      sourceNode.playbackRate.setValueAtTime(targetRate, now);
-    }
-
-    // 2. Modulate low-pass frequency for aerodynamic opening
-    const targetFreq = 4000 + clampedThrottle * 7000;
-    filterNode.frequency.setValueAtTime(targetFreq, now);
-  }
-
-  /**
-   * Smoothly stops active vehicle sound with exponential fadeout and complete resource cleanup.
-   */
-  public stopVehicleAudio() {
-    this.sessionCounter++; // Invalidate any in-flight async decodes
-    if (!this.currentVehicle || !this.ctx) {
-      this.activeVehicleId = null;
-      return;
-    }
-
-    const { sourceNode, gainNode, proceduralNodes } = this.currentVehicle;
-    const now = this.ctx.currentTime;
-
-    // Smooth 0.15s gain fadeout to prevent audio pops
-    try {
-      gainNode.gain.cancelScheduledValues(now);
-      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-      gainNode.gain.linearRampToValueAtTime(0.001, now + 0.15);
-    } catch {
-      // ignore
-    }
-
-    setTimeout(() => {
-      try {
-        sourceNode?.stop();
-        sourceNode?.disconnect();
-      } catch {
-        // ignore
-      }
-
-      proceduralNodes?.oscillators.forEach((o) => {
-        try {
-          o.stop();
-          o.disconnect();
-        } catch {
-          // ignore
-        }
-      });
-      gainNode.disconnect();
-    }, 180);
-
-    this.currentVehicle = null;
-    this.activeVehicleId = null;
-  }
-
-  /**
-   * Rich procedural acoustic modeling fallback for all 9 modes:
-   * Provides unique sonic character if offline or while audio buffer loads.
-   */
-  private startProceduralFallback(tabId: string, outputNode: AudioNode) {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    const oscs: OscillatorNode[] = [];
-    const gains: GainNode[] = [];
-
-    const createOsc = (type: OscillatorType, freq: number, vol: number) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(vol, now);
-      o.connect(g);
-      g.connect(outputNode);
-      o.start();
-      oscs.push(o);
-      gains.push(g);
-    };
-
-    switch (tabId) {
-      case 'profile': // 01: Hovercraft (twin repulsor harmonic + turbine whine)
-        createOsc('sine', 110, 0.22);
-        createOsc('sine', 330, 0.14);
-        createOsc('sawtooth', 520, 0.08);
-        break;
-
-      case 'internships': // 02: Quadcopter Drone (detuned multi-rotor buzz)
-        createOsc('sawtooth', 285, 0.15);
-        createOsc('sawtooth', 305, 0.15);
-        createOsc('triangle', 610, 0.1);
-        break;
-
-      case 'experience': // 03: Maglev Bullet Train (steel track hum + inverter)
-        createOsc('triangle', 95, 0.25);
-        createOsc('sawtooth', 480, 0.08);
-        createOsc('sine', 720, 0.06);
-        break;
-
-      case 'projects': // 04: Spacecraft (38Hz deep fusion sub-bass pulse)
-        createOsc('sawtooth', 38, 0.32);
-        createOsc('sine', 76, 0.2);
-        createOsc('triangle', 152, 0.1);
-        break;
-
-      case 'education': // 05: Submarine (52Hz deep pressure hull hum)
-        createOsc('sine', 52, 0.3);
-        createOsc('triangle', 104, 0.12);
-        break;
-
-      case 'certifications': // 06: Balloon (stratospheric whistling wind)
-        createOsc('sine', 180, 0.14);
-        createOsc('triangle', 360, 0.09);
-        break;
-
-      case 'core-skills': // 07: Motorcycle (4-stroke internal combustion firing)
-        createOsc('sawtooth', 65, 0.28);
-        createOsc('sawtooth', 130, 0.18);
-        createOsc('triangle', 260, 0.1);
-        break;
-
-      case 'technical-skills': // 08: Transit Pod (linear induction guide whine)
-        createOsc('sawtooth', 520, 0.16);
-        createOsc('sine', 1040, 0.08);
-        break;
-
-      case 'contact': // 09: Diplomatic Shuttle (heavy dual ion drive roar)
-        createOsc('sawtooth', 124, 0.24);
-        createOsc('sawtooth', 128, 0.24);
-        createOsc('sine', 62, 0.2);
-        break;
-
-      default:
-        createOsc('sine', 220, 0.2);
-        break;
-    }
-
-    if (this.currentVehicle) {
-      this.currentVehicle.proceduralNodes = {
-        oscillators: oscs,
-        gains,
-        filters: [],
-      };
-    }
-  }
-
-  // ==========================================
-  // UI & NAVIGATION SOUND FX
-  // ==========================================
 
   public playHover() {
     const ctx = this.initContext();
@@ -521,15 +244,15 @@ class SoundEngine {
     const now = ctx.currentTime;
 
     const chords: Record<string, number[]> = {
-      profile: [523.25, 659.25, 783.99, 1046.5], // C Major
-      internships: [587.33, 739.99, 880.0, 1174.66], // D Major
-      experience: [440.0, 554.37, 659.25, 880.0], // A Major
-      projects: [466.16, 587.33, 698.46, 932.33], // Bb Major
-      education: [392.0, 493.88, 587.33, 783.99], // G Major
-      certifications: [659.25, 830.61, 987.77, 1318.51], // E Major
-      'core-skills': [523.25, 659.25, 783.99, 1046.5], // C Major
-      'technical-skills': [440.0, 554.37, 659.25, 880.0], // A Major
-      contact: [587.33, 739.99, 880.0, 1174.66], // D Major
+      profile: [523.25, 659.25, 783.99, 1046.5],
+      internships: [587.33, 739.99, 880.0, 1174.66],
+      experience: [440.0, 554.37, 659.25, 880.0],
+      projects: [466.16, 587.33, 698.46, 932.33],
+      education: [392.0, 493.88, 587.33, 783.99],
+      certifications: [659.25, 830.61, 987.77, 1318.51],
+      'core-skills': [523.25, 659.25, 783.99, 1046.5],
+      'technical-skills': [440.0, 554.37, 659.25, 880.0],
+      contact: [587.33, 739.99, 880.0, 1174.66],
     };
 
     const notes = chords[destinationId] || [523.25, 659.25, 783.99, 1046.5];
@@ -557,7 +280,6 @@ class SoundEngine {
     if (!ctx || this.isMuted) return;
     const now = ctx.currentTime;
 
-    // 1. Hydraulic Clamps Thud
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -572,7 +294,6 @@ class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.45);
 
-    // 2. High-Tech Confirmation Chime
     [523.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
       const chimeOsc = ctx.createOscillator();
       const chimeGain = ctx.createGain();
