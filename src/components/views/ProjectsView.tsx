@@ -4,7 +4,6 @@ import type { MergedProject } from '../../data/portfolioData';
 import { ExternalLink, Star, GitFork, Maximize2, Filter, Search, X } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { ProjectModal } from '../ProjectModal';
-import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 import { ProjectDomainVisual } from '../projects/ProjectDomainVisual';
 
 export function ProjectsView() {
@@ -55,12 +54,12 @@ export function ProjectsView() {
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            04 // PROJECT UNIVERSE &bull; EQUAL IMPORTANCE EXHIBITION
+            04 // FEATURED PROJECTS &bull; SELECTED WORK
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             PROJECT{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">
-              UNIVERSE
+              PROJECTS
             </span>
           </h2>
         </div>
@@ -77,13 +76,6 @@ export function ProjectsView() {
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
-
-      {/* 3D World Stage */}
-      <WorldDestinationStage3D
-        kind="projects"
-        title="EVERY PUBLIC REPOSITORY & DEPLOYED SYSTEM"
-        subtitle={`Featuring all ${mergedProjects.length} portfolio projects & synced GitHub repositories with equal prominence, verified links, and interactive case studies.`}
-      />
 
       {/* Search + Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
@@ -274,3 +266,4 @@ export function ProjectsView() {
   );
 }
 export default ProjectsView;
+

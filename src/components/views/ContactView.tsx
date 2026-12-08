@@ -3,7 +3,6 @@ import { profileData } from '../../data/portfolioData';
 import { Mail, ExternalLink, Send, CheckCircle2, MessageSquare, Sparkles, Globe, Clock, ShieldCheck, FileText, AlertCircle } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { LinkedinIcon } from '../icons/LinkedinIcon';
-import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 interface ContactViewProps {
   onResumeClick?: () => void;
@@ -55,7 +54,7 @@ export function ContactView({ onResumeClick }: ContactViewProps) {
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            09 // CONTACT WORLD &bull; DIRECT COLLABORATION
+            09 // CONTACT & COLLABORATION
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             LET&apos;S BUILD{' '}
@@ -69,13 +68,6 @@ export function ContactView({ onResumeClick }: ContactViewProps) {
           <span>BADAL KUMAR SAHU // INDIA</span>
         </div>
       </div>
-
-      {/* 3D Interactive Contact Beacon Stage */}
-      <WorldDestinationStage3D
-        kind="contact"
-        title="BADAL KUMAR SAHU — DIRECT COMMUNICATION"
-        subtitle="Connect via email, LinkedIn, GitHub, download resume, or initiate a structured inquiry below."
-      />
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -359,3 +351,4 @@ export function ContactView({ onResumeClick }: ContactViewProps) {
   );
 }
 export default ContactView;
+

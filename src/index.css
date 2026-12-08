@@ -64,6 +64,25 @@ body {
 .tech-radial-glow {
   background: radial-gradient(circle at 50% 30%, rgba(118, 255, 3, 0.06) 0%, rgba(0, 229, 255, 0.03) 35%, transparent 70%);
 }
+
+.portfolio-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 190, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 190, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+
+.portfolio-hero {
+  background:
+    radial-gradient(ellipse at 54% 44%, rgba(12, 61, 112, 0.16), transparent 52%),
+    linear-gradient(120deg, rgba(4, 8, 18, 0.96), rgba(5, 10, 21, 0.88) 55%, rgba(3, 10, 19, 0.97));
+}
+
+.portfolio-topbar a,
+.portfolio-topbar button {
+  -webkit-tap-highlight-color: transparent;
+}
 /* Cinematic Scanlines Overlay */
 .cinematic-scanlines {
   background: linear-gradient(
@@ -171,3 +190,4 @@ body {
     scroll-behavior: auto !important;
   }
 }
+

@@ -26,13 +26,15 @@ export function Footer() {
 
           {/* Quick Nav */}
           <div className="flex flex-wrap items-center justify-center gap-5 text-slate-400">
-            <a href="#about" className="hover:text-emerald-300 transition-colors">ABOUT</a>
+            <a href="#profile" className="hover:text-emerald-300 transition-colors">PROFILE</a>
+            <a href="#internships" className="hover:text-emerald-300 transition-colors">INTERNSHIPS</a>
             <a href="#experience" className="hover:text-emerald-300 transition-colors">EXPERIENCE</a>
             <a href="#projects" className="hover:text-emerald-300 transition-colors">PROJECTS</a>
-            <a href="#stack" className="hover:text-emerald-300 transition-colors">STACK</a>
-            <a href="#process" className="hover:text-emerald-300 transition-colors">PROCESS</a>
+            <a href="#education" className="hover:text-emerald-300 transition-colors">EDUCATION</a>
             <a href="#certifications" className="hover:text-emerald-300 transition-colors">CERTIFICATIONS</a>
-            <a href="#contact" className="hover:text-emerald-300 transition-colors">CONTACT</a>
+            <a href="#core-skills" className="hover:text-emerald-300 transition-colors">CORE SKILLS</a>
+            <a href="#technical-skills" className="hover:text-emerald-300 transition-colors">TECHNICAL SKILLS</a>
+            <a href="#contact" className="hover:text-emerald-300 transition-colors">CONTACT &amp; COLLABORATION</a>
           </div>
 
           {/* Socials & Back to top */}
@@ -65,7 +67,7 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Badal Kumar Sahu. All rights reserved.
           </div>
           <div className="flex items-center gap-1.5">
-            <span>Built with React 19, TypeScript, Three.js &amp; Tailwind</span>
+            <span>Built with React 19, TypeScript &amp; Tailwind</span>
             <Heart className="w-3 h-3 text-emerald-400 fill-emerald-400/30 inline" />
           </div>
         </div>
@@ -74,3 +76,4 @@ export function Footer() {
     </footer>
   );
 }
+
