@@ -85,6 +85,7 @@ test('required credential categories and profile links are present', async () =>
   assert.match(certificationData, /https:\/\/www\.skills\.google\/public_profiles\/02f3c057-9d72-48f9-9783-b84993cac717/);
   assert.match(certificationView, /VIEW MY CREDLY BADGES/);
   assert.match(certificationView, /VIEW MY GOOGLE CLOUD SKILLS/);
+  assert.doesNotMatch(certificationView, /cdn\.credly\.com\/assets\/structure\/logo/);
 });
 
 test('vehicle navigation is absent while the shared cinematic spacecraft remains', async () => {

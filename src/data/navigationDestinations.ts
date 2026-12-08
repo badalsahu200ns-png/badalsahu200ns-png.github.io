@@ -58,7 +58,7 @@ export const PORTFOLIO_DESTINATIONS: PortfolioDestination[] = [
     id: 'certifications',
     tab: '06',
     label: 'CERTIFICATIONS',
-    shortTag: '58 VERIFIED CREDENTIALS',
+    shortTag: '58 CREDENTIAL RECORDS',
     sectionTitle: 'CERTIFICATIONS // CREDENTIAL GALLERY',
     tagline: 'Google Cloud badges, Coursera specializations, Forage simulations, Oracle & Anthropic.',
     accentColor: '#f59e0b',

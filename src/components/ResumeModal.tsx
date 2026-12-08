@@ -384,7 +384,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           <section className="space-y-4">
             <div className="flex items-center gap-2.5 text-xs font-mono tracking-widest text-emerald-400 uppercase font-bold border-b border-purple-500/20 pb-2">
               <Award className="w-4 h-4" />
-              <span>08 // KEY CERTIFICATIONS &amp; VERIFIED CREDENTIALS</span>
+              <span>08 // KEY CERTIFICATIONS &amp; CREDENTIALS</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               {selectedCerts.map((cert) => (
@@ -398,7 +398,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               ))}
             </div>
             <div className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-950/20 font-mono text-xs text-purple-200 flex items-center justify-between">
-              <span>Verified registry with {certificationsData.length} professional industry credentials available in portfolio gallery.</span>
+              <span>{certificationsData.length} professional industry credential records are available in the portfolio gallery.</span>
               <a href="https://badalsahu200ns-png.github.io/#certifications" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-bold">
                 View Credentials &rarr;
               </a>

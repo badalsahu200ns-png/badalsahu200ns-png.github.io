@@ -145,13 +145,7 @@ export function CertificationsView() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-400/50 bg-orange-500/15 hover:bg-orange-500/25 text-orange-200 font-mono text-xs font-bold tracking-wider uppercase transition-all shadow-[0_0_20px_rgba(249,115,22,0.16)]"
             >
-              <img
-                src="https://cdn.credly.com/assets/structure/logo-78b59f8114817c758ca965ed8f1a58a76a39b6fd70d031f771a9bbc581fcde65.svg"
-                alt="Credly"
-                className="h-4 w-auto max-w-16 object-contain"
-                loading="lazy"
-                onError={(event) => { event.currentTarget.hidden = true; }}
-              />
+              <Award className="w-4 h-4 text-orange-300" aria-hidden="true" />
               <span>VIEW MY CREDLY BADGES</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>

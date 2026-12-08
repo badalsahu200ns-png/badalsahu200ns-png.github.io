@@ -30,7 +30,7 @@ const WORLD_THEMES: Record<
   experience: { primary: '#f59e0b', secondary: '#cbd5e1', accent: '#10b981', label: 'TRAJECTORY GYROSCOPE // CAREER' },
   projects: { primary: '#76ff03', secondary: '#10b981', accent: '#f59e0b', label: 'PROJECT GALAXY // 13+ SYSTEMS' },
   education: { primary: '#38bdf8', secondary: '#e2e8f0', accent: '#10b981', label: 'ACADEMIC MONOLITH // DEGREES' },
-  certifications: { primary: '#f59e0b', secondary: '#10b981', accent: '#ffffff', label: 'CREDENTIAL VAULT // 58 VERIFIED' },
+  certifications: { primary: '#f59e0b', secondary: '#10b981', accent: '#ffffff', label: 'CREDENTIAL VAULT // 58 RECORDS' },
   'core-skills': { primary: '#10b981', secondary: '#76ff03', accent: '#cbd5e1', label: 'CAPABILITY MATRIX // 8 PILLARS' },
   'technical-skills': { primary: '#34d399', secondary: '#06b6d4', accent: '#f59e0b', label: 'TECH CONSTELLATION // STACK' },
   contact: { primary: '#10b981', secondary: '#f59e0b', accent: '#cbd5e1', label: 'SIGNAL BEACON // DIRECT LINK' },
