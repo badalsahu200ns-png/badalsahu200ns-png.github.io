@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { internshipsData } from '../../data/portfolioData';
 import { Building2, Calendar, MapPin, CheckCircle2, Award, Sparkles, ChevronRight, Cpu, Layers } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function InternshipsView() {
   const [selectedId, setSelectedId] = useState<string>(internshipsData[0]?.id || '');
@@ -14,7 +15,7 @@ export function InternshipsView() {
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            02 // CURRENT INTERNSHIPS &bull; PRACTICAL CLOUD &amp; AI TRAINING
+            02 // INTERNSHIP WORLD &bull; PRACTICAL CLOUD &amp; AI TRAINING
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             INTERNSHIP <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300">TIMELINE</span>
@@ -24,6 +25,12 @@ export function InternshipsView() {
           {internshipsData.length} VERIFIED INTERNSHIP ENGAGEMENTS
         </div>
       </div>
+
+      <WorldDestinationStage3D
+        kind="internships"
+        title="APPLIED CLOUD, AI & DATA ANALYTICS INTERNSHIPS"
+        subtitle="Preserving all active and completed internship engagements across AWS, Edunet Foundation (IBM SkillsBuild & Vodafone Idea Foundation), and Neo Skillz."
+      />
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -275,4 +282,3 @@ export function InternshipsView() {
   );
 }
 export default InternshipsView;
-

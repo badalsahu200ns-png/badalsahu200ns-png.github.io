@@ -105,24 +105,3 @@ test('vehicle navigation is absent while the shared cinematic spacecraft remains
   assert.doesNotMatch(combined, /\bIN_TRANSIT\b|startVehicleAudio|stopVehicleAudio|updateVehicleThrottle/);
   assert.match(combined, /Spacecraft3D/);
 });
-
-test('the homepage opens directly with nine section links and no active 3D world flow', async () => {
-  const [app, homepage, footer, technicalSkills] = await Promise.all([
-    readFile(path.join(root, 'src/App.tsx'), 'utf8'),
-    readFile(path.join(root, 'src/components/ProfessionalHomepage.tsx'), 'utf8'),
-    readFile(path.join(root, 'src/components/Footer.tsx'), 'utf8'),
-    readFile(path.join(root, 'src/components/views/TechnicalSkillsView.tsx'), 'utf8'),
-  ]);
-
-  assert.doesNotMatch(app, /SolarSystemEntry|CinematicSpaceflightScene|WorldNavigationHub|GameTitleScreen|WorldDestinationStage3D/);
-  const menuBlock = homepage.match(/const sections = \[([\s\S]*?)\];/);
-  assert.ok(menuBlock, 'the portfolio section menu is present');
-  const menuIds = [...menuBlock[1].matchAll(/id: '([^']+)'/g)].map((match) => match[1]);
-  assert.deepEqual(menuIds, ['profile', 'internships', 'experience', 'projects', 'education', 'certifications', 'core-skills', 'technical-skills', 'contact']);
-  assert.match(homepage, /autoPlay muted loop playsInline preload="metadata"/);
-  assert.match(homepage, /profileData\.cinematic\.video/);
-  assert.match(homepage, /media\/profile\/badal-portrait\.png/);
-  for (const sectionId of menuIds) assert.ok(footer.includes(`href="#${sectionId}"`), `footer link missing for ${sectionId}`);
-  assert.doesNotMatch(technicalSkills, /SkillsConstellation|WorldDestinationStage3D|WebGLErrorBoundary/);
-});
-

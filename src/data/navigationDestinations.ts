@@ -41,7 +41,7 @@ export const PORTFOLIO_DESTINATIONS: PortfolioDestination[] = [
     tab: '04',
     label: 'FEATURED PROJECTS',
     shortTag: '13+ PUBLIC REPOSITORIES',
-    sectionTitle: 'FEATURED PROJECTS // SELECTED WORK',
+    sectionTitle: 'FEATURED PROJECTS // PROJECT UNIVERSE',
     tagline: 'All public GitHub repositories, generative AI agents, RAG pipelines & analytics studies.',
     accentColor: '#76ff03',
   },
@@ -76,9 +76,9 @@ export const PORTFOLIO_DESTINATIONS: PortfolioDestination[] = [
     id: 'technical-skills',
     tab: '08',
     label: 'TECHNICAL SKILLS',
-    shortTag: 'TOOLS & PLATFORMS',
+    shortTag: '3D TECH CONSTELLATION',
     sectionTitle: 'TECHNICAL SKILLS // TECHNOLOGY MATRIX',
-    tagline: 'Technical tools and platforms across Python, SQL, Power BI, Gemini, BigQuery, React & Cloud.',
+    tagline: 'Interactive 3D constellation across Python, SQL, Power BI, Gemini, BigQuery, React & Cloud.',
     accentColor: '#22d3ee',
   },
   {
@@ -91,4 +91,3 @@ export const PORTFOLIO_DESTINATIONS: PortfolioDestination[] = [
     accentColor: '#10b981',
   },
 ];
-

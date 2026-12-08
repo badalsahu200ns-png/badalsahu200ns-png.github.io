@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { skillsData } from '../../data/portfolioData';
 import { CheckCircle2, Sparkles, Database, Cpu, Cloud, Compass, Code, TrendingUp, Layers, Box, ChevronDown } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function CoreSkillsView() {
   const [selectedId, setSelectedId] = useState<string>(skillsData.coreExpertise[0]?.id || '');
@@ -36,7 +37,7 @@ export function CoreSkillsView() {
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            07 // CORE SKILLS &bull; CAPABILITY CLUSTERS
+            07 // CORE SKILLS WORLD &bull; CAPABILITY CLUSTERS
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             CORE SKILLS &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">EXPERTISE</span>
@@ -46,6 +47,12 @@ export function CoreSkillsView() {
           8 STRATEGIC CAPABILITY CLUSTERS
         </div>
       </div>
+
+      <WorldDestinationStage3D
+        kind="core-skills"
+        title="STRATEGIC & TECHNICAL CAPABILITY CLUSTERS"
+        subtitle="Click any domain node to inspect verified competencies across Business Analytics, AI Strategy, Generative AI, Data Analytics, Product Intelligence, and Software Development."
+      />
 
       {/* 8 Categories Visual Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
@@ -103,4 +110,3 @@ export function CoreSkillsView() {
     </div>
   );
 }
-

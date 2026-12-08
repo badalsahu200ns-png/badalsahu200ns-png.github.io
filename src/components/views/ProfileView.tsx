@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { profileData, experienceData } from '../../data/portfolioData';
-import { Mail, MapPin, Briefcase, Globe, Sparkles, ExternalLink, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Profile3DCard } from '../3d/Profile3DCard';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
+import { Mail, MapPin, Briefcase, Globe, Sparkles, ExternalLink, ShieldCheck, ChevronRight, Play } from 'lucide-react';
 import { GithubIcon } from '../icons/GithubIcon';
 import { LinkedinIcon } from '../icons/LinkedinIcon';
 
@@ -9,6 +12,8 @@ interface ProfileViewProps {
 }
 
 export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewProps) {
+  const [videoError, setVideoError] = useState(false);
+
   return (
     <div className="relative min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto z-10">
       {/* Header HUD */}
@@ -16,7 +21,7 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            01 // PROFILE &bull; {profileData.identityCode}
+            01 // PROFILE WORLD &bull; {profileData.identityCode}
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             BADAL KUMAR <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">SAHU</span>
@@ -35,20 +40,25 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
         </div>
       </div>
 
+      {/* 3D Observatory Stage */}
+      <WorldDestinationStage3D
+        kind="profile"
+        title={profileData.supportingTitle}
+        subtitle="Business Analytics · AI Strategy · AI Software Development · Generative AI · Data Analytics"
+      />
+
       {/* 1. Executive Profile Persona Banner */}
       <div className="p-6 sm:p-8 rounded-2xl border border-white/10 bg-[#080c14]/92 backdrop-blur-md mb-8 shadow-2xl">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
-          {/* Authentic profile portrait */}
+          {/* Interactive 3D Card with Transparent Cutout + Amity ID Reverse */}
           <div className="md:col-span-4 flex flex-col items-center">
-            <div className="relative aspect-[4/5] w-full max-w-[280px] overflow-hidden rounded-2xl border border-cyan-300/20 bg-[#080c16] shadow-xl">
-              <img
-                src="/media/profile/badal-portrait.png"
-                alt="Badal Kumar Sahu"
-                className="h-full w-full object-cover object-top"
-                loading="lazy"
-                onError={(event) => { event.currentTarget.src = '/media/profile/badal.png'; }}
+            <div className="w-full max-w-[280px]">
+              <Profile3DCard
+                cutoutSrc="/nh.png"
+                imageSrc="/nh.png"
+                name={profileData.name}
+                identityCode={profileData.identityCode}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050914]/80 via-transparent to-cyan-900/10" />
             </div>
           </div>
 
@@ -153,7 +163,7 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
         ))}
       </div>
 
-      {/* 3. Authentic Portrait Showcase. The walking video leads the Profile section above. */}
+      {/* 3. Authentic Portrait & Cinematic Walking Video Showcase */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8">
         <div className="md:col-span-5 p-4 rounded-2xl border border-white/10 bg-[#080c14]/90 flex flex-col">
           <div className="font-mono text-[11px] text-emerald-400 uppercase tracking-wider mb-3 flex items-center justify-between">
@@ -173,6 +183,38 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
           </div>
         </div>
 
+        <div className="md:col-span-7 p-4 rounded-2xl border border-white/10 bg-[#080c14]/90 flex flex-col">
+          <div className="font-mono text-[11px] text-amber-300 uppercase tracking-wider mb-3 flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <Play className="w-3.5 h-3.5 text-emerald-400" />
+              CINEMATIC PROFILE MOTION REEL
+            </span>
+            <span className="text-slate-500">AUTHENTIC MEDIA</span>
+          </div>
+          <div className="relative flex-1 min-h-[260px] rounded-xl overflow-hidden border border-white/10 bg-black/50">
+            {!videoError ? (
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/media/cinematic/badal-walking-poster.webp"
+                onError={() => setVideoError(true)}
+                className="w-full h-full object-cover object-top"
+              >
+                <source src="/media/cinematic/badal-walking.mp4" type="video/mp4" />
+                <source src="/video/WALKING VIDEO.mp4" type="video/mp4" />
+              </video>
+            ) : (
+              <img
+                src="/media/cinematic/badal-walking-poster.webp"
+                alt="Badal Kumar Sahu Walking Frame"
+                className="w-full h-full object-cover object-top"
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {/* 4. 4 Professional Capability Pillars */}
@@ -225,7 +267,7 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
           onClick={() => onNavigateToSection('projects')}
           className="px-5 py-2.5 rounded-lg border border-white/15 bg-white/[0.03] hover:border-lime-400/50 hover:bg-lime-500/10 text-xs font-mono font-semibold text-slate-200 hover:text-lime-300 flex items-center gap-2 transition-all duration-200 cursor-pointer"
         >
-          <span>FEATURED PROJECTS</span>
+          <span>PROJECT UNIVERSE</span>
           <ChevronRight className="w-3.5 h-3.5 text-lime-400" />
         </button>
       </div>
@@ -233,4 +275,3 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
   );
 }
 export default ProfileView;
-

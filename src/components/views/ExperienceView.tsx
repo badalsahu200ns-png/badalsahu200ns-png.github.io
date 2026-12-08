@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { experienceData } from '../../data/portfolioData';
 import { Building2, Calendar, MapPin, Sparkles, TrendingUp, CheckCircle2, ChevronRight, Briefcase } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function ExperienceView() {
   const [selectedId, setSelectedId] = useState<string>(experienceData.experiences[0]?.id || '');
@@ -14,7 +15,7 @@ export function ExperienceView() {
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            03 // PROFESSIONAL EXPERIENCE &bull; COMMERCIAL TRAJECTORY
+            03 // EXPERIENCE WORLD &bull; 5+ YEARS COMMERCIAL TRAJECTORY
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
             PROFESSIONAL <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">EXPERIENCE</span>
@@ -24,6 +25,12 @@ export function ExperienceView() {
           MAGICBRICKS &bull; REDBUS &bull; RELIANCE PPM &bull; ICICI PRUDENTIAL
         </div>
       </div>
+
+      <WorldDestinationStage3D
+        kind="experience"
+        title="INTERACTIVE CAREER TIMELINE"
+        subtitle="5+ years across PropTech, Travel-Tech, Enterprise Distribution, and BFSI — delivering 30% growth, 130% KPI achievement, 20+ team mentorship, and 91% renewal improvement."
+      />
 
       {/* Verified Impact Metrics Banner */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-10">
@@ -229,4 +236,3 @@ export function ExperienceView() {
   );
 }
 export default ExperienceView;
-

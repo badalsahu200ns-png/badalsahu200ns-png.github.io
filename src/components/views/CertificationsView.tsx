@@ -20,6 +20,7 @@ import {
   Cloud,
   CheckCircle2,
 } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 const PAGE_SIZE = 12;
 
@@ -176,6 +177,13 @@ export function CertificationsView() {
           </div>
         </div>
       </div>
+
+      {/* 3D Credential Exhibition Header */}
+      <WorldDestinationStage3D
+        kind="certifications"
+        title={`${certificationsDataList.length} CREDENTIALS & SKILL BADGES`}
+        subtitle="Filter by issuing organization, search by credential ID, inspect PDF completion certificates, or verify directly on Google Skills, Coursera, Credly, Oracle, and Forage."
+      />
 
       {/* Search + Telemetry Counter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
@@ -593,4 +601,3 @@ export function CertificationsView() {
   );
 }
 export default CertificationsView;
-
