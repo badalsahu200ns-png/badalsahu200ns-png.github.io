@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { skillsData } from '../../data/portfolioData';
-import { CheckCircle2, Sparkles, Database, Cpu, Cloud, Compass, Code, TrendingUp, Layers, Box } from 'lucide-react';
+import { CheckCircle2, Sparkles, Database, Cpu, Cloud, Compass, Code, TrendingUp, Layers, Box, ChevronDown } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function CoreSkillsView() {
   const [selectedId, setSelectedId] = useState<string>(skillsData.coreExpertise[0]?.id || '');
@@ -32,20 +33,26 @@ export function CoreSkillsView() {
     <div className="relative min-h-screen pt-24 pb-20 px-4 sm:px-8 max-w-7xl mx-auto z-10">
       
       {/* Header HUD */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-6 border-b border-white/[0.08]">
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            07 // CORE CAPABILITY CLUSTERS &amp; SPECIALIZATION
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            07 // CORE SKILLS WORLD &bull; CAPABILITY CLUSTERS
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            CORE SKILLS &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">EXPERTISE</span>
+            CORE SKILLS &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">EXPERTISE</span>
           </h2>
         </div>
         <div className="mt-4 sm:mt-0 font-mono text-xs text-slate-400">
-          CAPABILITY CLUSTERS // NO FAKE PERCENTAGES
+          8 STRATEGIC CAPABILITY CLUSTERS
         </div>
       </div>
+
+      <WorldDestinationStage3D
+        kind="core-skills"
+        title="STRATEGIC & TECHNICAL CAPABILITY CLUSTERS"
+        subtitle="Click any domain node to inspect verified competencies across Business Analytics, AI Strategy, Generative AI, Data Analytics, Product Intelligence, and Software Development."
+      />
 
       {/* 8 Categories Visual Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
@@ -84,7 +91,11 @@ export function CoreSkillsView() {
 
               {/* Capability Clusters */}
               <div className="pt-3 border-t border-white/[0.06] space-y-1.5">
-                {cat.clusters.map((cluster, i) => (
+                <div className="flex items-center justify-between text-[10px] font-mono text-emerald-400 mb-1">
+                  <span>{isSelected ? 'EXPANDED COMPETENCIES' : 'CLICK TO EXPAND'}</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'rotate-180' : ''}`} />
+                </div>
+                {(isSelected ? cat.clusters : cat.clusters.slice(0, 2)).map((cluster, i) => (
                   <div key={i} className="flex items-start gap-2 text-[11px] font-mono text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                     <span>{cluster}</span>

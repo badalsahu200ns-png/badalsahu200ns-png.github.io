@@ -21,7 +21,20 @@ interface CinematicSpaceflightSceneProps {
   landingProgress: number; // 0 (start descent) to 1.0 (touchdown on Badal Tower)
   mouseOffset: { x: number; y: number };
   reducedMotion?: boolean;
+  activeSection?: string | null;
 }
+
+const SECTION_ACCENT_LIGHTS: Record<string, string> = {
+  profile: '#10b981',
+  internships: '#06b6d4',
+  experience: '#f59e0b',
+  projects: '#76ff03',
+  education: '#38bdf8',
+  certifications: '#fbbf24',
+  'core-skills': '#34d399',
+  'technical-skills': '#22d3ee',
+  contact: '#10b981',
+};
 
 function ContinuousFlightRig({
   stage,
@@ -34,7 +47,7 @@ function ContinuousFlightRig({
   const currentCamPos = useRef(new THREE.Vector3(0, 1.2, 5.5));
   const currentLookAt = useRef(new THREE.Vector3(0, 0, -10));
 
-  useFrame((_state, delta) => {
+  useFrame((state, delta) => {
     let targetCamX = 0;
     let targetCamY = 1.3;
     let targetCamZ = 5.5;
@@ -47,13 +60,13 @@ function ContinuousFlightRig({
     const py = reducedMotion ? 0 : -mouseOffset.y * 0.8;
 
     if (stage === 'auth' || stage === 'checklist') {
-      // 1. Earth Launchpad Gantry View: Dramatic low-angle hero framing of rocket standing vertically
-      targetCamX = 2.4 + px;
-      targetCamY = 0.6 + py;
-      targetCamZ = 3.6;
-      targetLookX = 0;
-      targetLookY = 0.8;
-      targetLookZ = 0;
+      // 1. Earth Launchpad & Badal Sahu Techworks HQ View: Frames both HQ building + signage and rocket
+      targetCamX = 1.5 + px;
+      targetCamY = 1.2 + py;
+      targetCamZ = 5.2;
+      targetLookX = -1.1;
+      targetLookY = 0.9;
+      targetLookZ = -0.2;
     } else if (stage === 'countdown') {
       // 2. Pre-Ignition / Ignition Shake Close-Up
       const shake = (Math.random() - 0.5) * 0.05;
@@ -75,20 +88,29 @@ function ContinuousFlightRig({
         targetLookX = 0;
         targetLookY = 0.2;
         targetLookZ = shipZ - 10;
-      } else if (flightProgress < 0.75) {
-        // High-Speed Solar System Travel: Dynamic rear-quarter chase
+      } else if (flightProgress < 0.72) {
+        // High-Speed Solar System Travel: Dynamic rear-quarter chase past Sun & 8 planets
         targetCamX = (flightProgress > 0.4 ? 1.0 : -0.8) + px;
         targetCamY = 1.3 + py;
         targetCamZ = shipZ + 6.0;
         targetLookX = 0;
         targetLookY = 0.2;
         targetLookZ = shipZ - 20;
+      } else if (flightProgress < 0.89) {
+        // Scene 4 — New World & Energy Portal Turn: Camera follows rocket turning toward portal
+        const turnT = (flightProgress - 0.72) / 0.17;
+        targetCamX = THREE.MathUtils.lerp(1.0, -1.6, Math.sin(turnT * Math.PI)) + px;
+        targetCamY = THREE.MathUtils.lerp(1.3, 1.9, turnT) + py;
+        targetCamZ = shipZ + 6.2;
+        targetLookX = 0;
+        targetLookY = 0.7;
+        targetLookZ = -120; // Framed on Energy Portal
       } else {
-        // Planetary Approach: Pulling back to frame exoplanet BADAL//001
-        const arrivalT = (flightProgress - 0.75) / 0.25;
-        targetCamX = THREE.MathUtils.lerp(0.8, 1.8, arrivalT) + px;
-        targetCamY = THREE.MathUtils.lerp(1.3, 1.6, arrivalT) + py;
-        targetCamZ = shipZ + THREE.MathUtils.lerp(6.0, 11.0, arrivalT);
+        // Scene 5 — Portal Emergence & Arrival at BADAL//001
+        const arrivalT = (flightProgress - 0.89) / 0.11;
+        targetCamX = THREE.MathUtils.lerp(-0.4, 0.8, arrivalT) + px;
+        targetCamY = THREE.MathUtils.lerp(1.9, 1.5, arrivalT) + py;
+        targetCamZ = shipZ + THREE.MathUtils.lerp(6.2, 11.0, arrivalT);
         targetLookX = 0;
         targetLookY = 0.5;
         targetLookZ = -145; // Looking directly at BADAL//001 planet
@@ -137,13 +159,14 @@ function ContinuousFlightRig({
       }
     } else if (stage === 'landed' || stage === 'world_active') {
       // 6. World Active Panoramic Exploration View:
-      // Cinematic aerial overview showcasing Badal Tower, the landed rocket, and the 9 districts!
-      targetCamX = 2.8 + px;
-      targetCamY = 8.5 + py;
-      targetCamZ = -135.5;
+      // Continuous orbital drift showcasing rotating Badal's World, Badal Tower, and the landed rocket!
+      const orbitAngle = reducedMotion ? 0 : state.clock.elapsedTime * 0.14;
+      targetCamX = 2.8 + Math.sin(orbitAngle) * 2.4 + px;
+      targetCamY = 8.6 + Math.cos(orbitAngle * 0.7) * 0.6 + py;
+      targetCamZ = -135.2 + Math.cos(orbitAngle) * 1.2;
       targetLookX = 0;
-      targetLookY = 7.2;
-      targetLookZ = -144;
+      targetLookY = 7.0;
+      targetLookZ = -144.5;
     }
 
     // Smooth camera interpolation
@@ -204,8 +227,8 @@ function ContinuousFlightRig({
       shipRotZ = 0;
       throttle = 1.0;
       landingGear = 1.0 - tilt; // Retract landing gear
-    } else if (flightProgress < 0.75) {
-      // Warp flight
+    } else if (flightProgress < 0.72) {
+      // Warp flight past solar system planets
       shipX = (reducedMotion ? 0 : mouseOffset.x * 0.4);
       shipY = Math.sin(flightProgress * Math.PI * 4) * 0.3;
       shipRotX = 0;
@@ -213,11 +236,22 @@ function ContinuousFlightRig({
       shipRotZ = (reducedMotion ? 0 : -mouseOffset.x * 0.15);
       throttle = 1.0;
       landingGear = 0;
+    } else if (flightProgress < 0.89) {
+      // Scene 4: Rocket banks & turns toward Energy Portal at Z=-120
+      const turnT = (flightProgress - 0.72) / 0.17;
+      const bank = Math.sin(turnT * Math.PI);
+      shipX = THREE.MathUtils.lerp(0, -0.8, bank);
+      shipY = THREE.MathUtils.lerp(0.3, 0.7, turnT);
+      shipRotX = 0;
+      shipRotY = bank * 0.28;
+      shipRotZ = bank * -0.42;
+      throttle = 1.0;
+      landingGear = 0;
     } else {
-      // Approach BADAL//001: Frame to the right of welcome text
-      const arr = (flightProgress - 0.75) / 0.25;
+      // Scene 5: Emergence through portal toward BADAL//001
+      const arr = (flightProgress - 0.89) / 0.11;
       shipX = THREE.MathUtils.lerp(0, 1.8, arr);
-      shipY = THREE.MathUtils.lerp(0, 0.9, arr);
+      shipY = THREE.MathUtils.lerp(0.7, 0.9, arr);
       shipRotX = 0;
       shipRotY = -arr * 0.25;
       shipRotZ = arr * 0.08;
@@ -305,7 +339,10 @@ export function CinematicSpaceflightScene({
   landingProgress,
   mouseOffset,
   reducedMotion = false,
+  activeSection = null,
 }: CinematicSpaceflightSceneProps) {
+  const accentColor = activeSection ? SECTION_ACCENT_LIGHTS[activeSection] || '#10b981' : '#06b6d4';
+
   return (
     <div className="absolute inset-0 w-full h-full bg-[#020408]">
       <Canvas
@@ -316,7 +353,7 @@ export function CinematicSpaceflightScene({
         {/* Lighting Setup */}
         <ambientLight intensity={0.45} color="#0c4a6e" />
         <directionalLight position={[25, 35, 20]} intensity={2.6} color="#f8fafc" />
-        <directionalLight position={[-20, -10, -30]} intensity={1.2} color="#06b6d4" />
+        <directionalLight position={[-20, -10, -30]} intensity={1.35} color={accentColor} />
 
         {/* 1. Camera & Continuous Reusable Spacecraft Rig */}
         <ContinuousFlightRig

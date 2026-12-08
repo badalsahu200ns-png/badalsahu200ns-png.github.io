@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { educationData } from '../../data/portfolioData';
 import { GraduationCap, Calendar, MapPin, BookOpen, CheckCircle2, Award } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function EducationView() {
   const [selectedId, setSelectedId] = useState<string>(educationData[0]?.id || '');
@@ -11,20 +12,26 @@ export function EducationView() {
     <div className="relative min-h-screen pt-24 pb-20 px-4 sm:px-8 max-w-7xl mx-auto z-10">
       
       {/* Header HUD */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-6 border-b border-white/[0.08]">
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            05 // ACADEMIC PEDAGOGY &amp; FOUNDATIONS
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            05 // EDUCATION WORLD &bull; ACADEMIC FOUNDATIONS
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            EDUCATION &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">CREDENTIALS</span>
+            EDUCATION &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300">DEGREES</span>
           </h2>
         </div>
         <div className="mt-4 sm:mt-0 font-mono text-xs text-slate-400">
-          MULTIPLE ACCREDITED DEGREES // NO INVENTED DATES
+          MCA (PURSUING) &bull; PGDM &bull; B.COM
         </div>
       </div>
+
+      <WorldDestinationStage3D
+        kind="education"
+        title="INTERACTIVE DEGREE & ACADEMIC ARCHIVE"
+        subtitle="Master of Computer Applications (Amity University), PGDM (IMIS Bhubaneswar), and Bachelor of Commerce (J.R.N. Rajasthan Vidyapeeth University)."
+      />
 
       {/* Main Grid: Interactive Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

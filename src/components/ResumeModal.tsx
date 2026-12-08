@@ -81,6 +81,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   return (
     <div
       id="resume-modal-portal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Badal Kumar Sahu ATS Curriculum Vitae"
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/90 backdrop-blur-xl overflow-y-auto"
       onClick={onClose}
     >
@@ -395,7 +398,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               ))}
             </div>
             <div className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-950/20 font-mono text-xs text-purple-200 flex items-center justify-between">
-              <span>Verified registry with 40+ professional industry certifications available in portfolio gallery.</span>
+              <span>Verified registry with {certificationsData.length} professional industry credentials available in portfolio gallery.</span>
               <a href="https://badalsahu200ns-png.github.io/#certifications" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-bold">
                 View Credentials &rarr;
               </a>

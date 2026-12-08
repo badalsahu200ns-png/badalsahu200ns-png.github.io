@@ -93,5 +93,29 @@
     ],
     "skills": ["Generative AI", "Pandas", "EDA", "Tableau", "Business Intelligence"],
     "outcomes": "Automated prompt-driven insight extraction workflows and unified reporting architectures."
+  },
+  {
+    "id": "edunet-ai-cloud-internship",
+    "organization": "Edunet Foundation",
+    "program": "AI and Cloud Computing Internship",
+    "platform": "IBM SkillsBuild",
+    "role": "AI & Cloud Intern",
+    "mode": "",
+    "duration": "",
+    "startDate": "",
+    "endDate": "",
+    "period": "Completed (Dates Not Specified)",
+    "status": "Completed",
+    "location": "",
+    "domain": "Artificial Intelligence & Cloud Computing",
+    "description": "Completed the AI and Cloud Computing Internship with Edunet Foundation, building foundational AI and cloud computing capabilities through hands-on projects, IBM SkillsBuild coursework, mentor-led sessions, and real-world applications.",
+    "responsibilities": [
+      "Developed foundational knowledge in Artificial Intelligence and Cloud Computing through hands-on projects.",
+      "Completed industry-relevant technical courses through the IBM SkillsBuild e-learning platform.",
+      "Participated in mentor-led sessions and expert masterclasses to enhance technical competencies.",
+      "Strengthened problem-solving and project presentation skills through real-world applications."
+    ],
+    "skills": ["Artificial Intelligence", "Cloud Computing", "IBM SkillsBuild", "Project Presentation", "Problem Solving"],
+    "outcomes": "Strengthened applied AI and cloud engineering foundations through hands-on projects and expert-led masterclasses."
   }
 ]

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { internshipsData, profileData } from '../../data/portfolioData';
+import { internshipsData } from '../../data/portfolioData';
 import { Building2, Calendar, MapPin, CheckCircle2, Award, Sparkles, ChevronRight, Cpu, Layers } from 'lucide-react';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 
 export function InternshipsView() {
   const [selectedId, setSelectedId] = useState<string>(internshipsData[0]?.id || '');
@@ -8,37 +9,42 @@ export function InternshipsView() {
   const activeInternship = internshipsData.find((i) => i.id === selectedId) || internshipsData[0];
 
   return (
-    <div className="relative min-h-screen pt-24 pb-20 px-4 sm:px-8 max-w-7xl mx-auto z-10">
-      
+    <div className="relative min-h-screen pt-24 pb-24 px-4 sm:px-8 max-w-7xl mx-auto z-10">
       {/* Header HUD */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-6 border-b border-white/[0.08]">
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            02 // ACTIVE MISSIONS &amp; PRACTICAL EXPOSURE
+            02 // INTERNSHIP WORLD &bull; PRACTICAL CLOUD &amp; AI TRAINING
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            CURRENT <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">INTERNSHIPS</span>
+            INTERNSHIP <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300">TIMELINE</span>
           </h2>
         </div>
         <div className="mt-4 sm:mt-0 font-mono text-xs text-slate-400">
-          SELECT MISSION TO INSPECT CLOUD FOUNDATIONS &amp; OUTCOMES
+          {internshipsData.length} VERIFIED INTERNSHIP ENGAGEMENTS
         </div>
       </div>
 
-      {/* Main Grid: Interactive Timeline Left, Detailed Active Inspection Panel Right */}
+      <WorldDestinationStage3D
+        kind="internships"
+        title="APPLIED CLOUD, AI & DATA ANALYTICS INTERNSHIPS"
+        subtitle="Preserving all active and completed internship engagements across AWS, Edunet Foundation (IBM SkillsBuild & Vodafone Idea Foundation), and Neo Skillz."
+      />
+
+      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Timeline Nodes (5 Columns) */}
+        {/* Left Timeline Nodes */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-2 uppercase tracking-wider">
             <span>ENGAGEMENTS ({internshipsData.length})</span>
-            <span className="text-emerald-400">ACTIVE MISSIONS</span>
+            <span className="text-emerald-400">SELECT TO INSPECT</span>
           </div>
 
           {internshipsData.map((item, idx) => {
             const isSelected = item.id === activeInternship?.id;
-            const isOngoing = item.status?.includes('ONGOING') || item.status?.includes('IN PROGRESS') || item.period.toLowerCase().includes('present');
+            const statusUpper = (item.status || '').toUpperCase();
+            const isOngoing = statusUpper === 'ONGOING' || statusUpper === 'IN PROGRESS';
 
             return (
               <div
@@ -46,8 +52,8 @@ export function InternshipsView() {
                 onClick={() => setSelectedId(item.id)}
                 className={`group p-5 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'border-emerald-400 bg-[#0a0f1d] shadow-[0_0_25px_rgba(118,255,3,0.12)]'
-                    : 'border-white/10 bg-[#080c16]/80 hover:border-white/20 hover:bg-[#0a0e1c]'
+                    ? 'border-emerald-400 bg-[#0a0f18] shadow-[0_0_25px_rgba(16,185,129,0.14)]'
+                    : 'border-white/10 bg-[#080c14]/85 hover:border-white/20 hover:bg-[#0a0e1a]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3 mb-2">
@@ -55,7 +61,7 @@ export function InternshipsView() {
                     <span
                       className={`w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-bold ${
                         isSelected
-                          ? 'bg-emerald-400 text-black shadow-[0_0_10px_rgba(118,255,3,0.8)]'
+                          ? 'bg-emerald-400 text-black shadow-[0_0_10px_rgba(16,185,129,0.8)]'
                           : 'bg-white/[0.05] text-slate-400'
                       }`}
                     >
@@ -66,9 +72,13 @@ export function InternshipsView() {
                     </span>
                   </div>
 
-                  {isOngoing && (
+                  {isOngoing ? (
                     <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-400 text-black font-bold uppercase tracking-wider">
                       ONGOING
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono border border-amber-400/40 bg-amber-500/15 text-amber-300 font-bold uppercase tracking-wider">
+                      {item.status || 'COMPLETED'}
                     </span>
                   )}
                 </div>
@@ -92,22 +102,24 @@ export function InternshipsView() {
                 <div className="flex items-center justify-between text-xs font-mono text-slate-400 mt-4 pt-3 border-t border-white/[0.06]">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                    {item.period}
+                    {item.period || 'Dates not specified'}
                   </span>
-                  <span className="flex items-center gap-1 text-slate-500">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {item.location}
-                  </span>
+                  {item.location && (
+                    <span className="flex items-center gap-1 text-slate-500">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {item.location}
+                    </span>
+                  )}
                 </div>
               </div>
             );
           })}
 
-          {/* Strategic Real Photo Card: Career Workstation Visual (CONSISTENT EXECUTION) */}
-          <div className="p-4 rounded-xl border border-white/10 bg-[#080c16]/80 overflow-hidden relative group">
+          {/* Career Consistency Visual */}
+          <div className="p-4 rounded-xl border border-white/10 bg-[#080c14]/85 overflow-hidden relative group">
             <div className="relative h-44 rounded-lg overflow-hidden border border-white/10 mb-3 bg-black/40">
               <img
-                src={profileData.careerImage || '/images/hi five.png'}
+                src="/media/career/consistency.png"
                 alt="Badal Kumar Sahu Consistent Execution"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
@@ -118,29 +130,34 @@ export function InternshipsView() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
               <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-mono text-emerald-300">
                 <span>CONSISTENT EXECUTION</span>
-                <span>BADAL // 001</span>
+                <span>BADAL&apos;S WORLD 2.0</span>
               </div>
             </div>
             <p className="font-mono text-[11px] text-slate-400 leading-relaxed">
-              Expanding beyond commercial data analysis into cloud architecture and autonomous agent engineering.
+              Expanding beyond commercial analytics into cloud infrastructure, IBM SkillsBuild AI foundations, and autonomous workflows.
             </p>
           </div>
         </div>
 
-        {/* Right Detail Inspection Panel (7 Columns) */}
+        {/* Right Detail Inspection Panel */}
         {activeInternship && (
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-white/10 bg-[#080c16]/95 backdrop-blur-md relative overflow-hidden">
+          <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-white/10 bg-[#080c14]/95 backdrop-blur-md relative overflow-hidden">
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Header of Active Inspection */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-6 border-b border-white/[0.08] mb-6">
               <div>
                 <div className="inline-flex items-center gap-2 mb-1.5">
                   <span className="font-mono text-[11px] text-emerald-400 tracking-wider uppercase">
-                    {activeInternship.id === 'aws-cloud-computing' ? '[ ONGOING ]' : 'MISSION SPECIFICATION //'}
+                    INTERNSHIP RECORD //
                   </span>
                   {activeInternship.status && (
-                    <span className="px-2 py-0.5 rounded text-[9px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase font-bold">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[9px] font-mono border uppercase font-bold ${
+                        activeInternship.status.toUpperCase() === 'ONGOING'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      }`}
+                    >
                       {activeInternship.status}
                     </span>
                   )}
@@ -171,27 +188,25 @@ export function InternshipsView() {
               <div className="flex flex-col items-end gap-1.5 self-start font-mono text-xs">
                 <span className="px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{activeInternship.period}</span>
+                  <span>{activeInternship.period || 'Dates not specified'}</span>
                 </span>
-                {activeInternship.duration && (
+                {(activeInternship.duration || activeInternship.mode) && (
                   <span className="text-[10px] text-slate-400">
-                    Duration: {activeInternship.duration} ({activeInternship.mode || 'Virtual'})
+                    {[activeInternship.duration, activeInternship.mode].filter(Boolean).join(' · ')}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Description Overview */}
             <div className="mb-6">
               <span className="font-mono text-xs text-slate-400 uppercase tracking-wider block mb-2">
-                MISSION OVERVIEW
+                INTERNSHIP OVERVIEW
               </span>
               <p className="font-mono text-sm text-slate-200 leading-relaxed p-4 rounded-xl border border-white/[0.06] bg-black/40">
                 {activeInternship.description}
               </p>
             </div>
 
-            {/* If CURRENTLY LEARNING exists, render dedicated section */}
             {activeInternship.currentlyLearning && (
               <div className="mb-6 p-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.04]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
@@ -214,18 +229,13 @@ export function InternshipsView() {
                     </span>
                   ))}
                 </div>
-
-                <div className="mt-3 pt-3 border-t border-amber-500/20 font-mono text-[11px] text-slate-400">
-                  Focus: Hands-on exploration of AWS compute, storage, networking, IAM security, database provisioning, and observability.
-                </div>
               </div>
             )}
 
-            {/* Responsibilities */}
             <div className="mb-6">
               <span className="font-mono text-xs text-slate-400 uppercase tracking-wider block mb-3 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                PRACTICAL ACTIVITIES &amp; RESPONSIBILITIES
+                WORK DESCRIPTION &amp; RESPONSIBILITIES
               </span>
               <ul className="space-y-2.5">
                 {activeInternship.responsibilities.map((resp, i) => (
@@ -237,7 +247,6 @@ export function InternshipsView() {
               </ul>
             </div>
 
-            {/* Verified Outcomes */}
             {activeInternship.outcomes && (
               <div className="mb-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
                 <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 font-semibold mb-1">
@@ -250,7 +259,6 @@ export function InternshipsView() {
               </div>
             )}
 
-            {/* Skills */}
             <div className="pt-4 border-t border-white/[0.08]">
               <span className="font-mono text-xs text-slate-400 uppercase tracking-wider block mb-3 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-cyan-400" />
@@ -267,12 +275,10 @@ export function InternshipsView() {
                 ))}
               </div>
             </div>
-
           </div>
         )}
-
       </div>
-
     </div>
   );
 }
+export default InternshipsView;

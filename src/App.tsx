@@ -75,11 +75,37 @@ export function App() {
   // Phase B landing progress (0 to 1.0 over ~10 seconds)
   const [landingProgress, setLandingProgress] = useState<number>(0);
 
-  // Active section & transit state
+  // Active section, transit state & mission completion progress
   const [currentSection, setCurrentSection] = useState<string | null>(initialSection);
   const [transitDestination, setTransitDestination] = useState<string | null>(null);
+  const [completedMissions, setCompletedMissions] = useState<string[]>(() => {
+    const base = initialSection ? [initialSection] : [];
+    if (typeof window === 'undefined') return base;
+    try {
+      const saved = JSON.parse(localStorage.getItem('badal_completed_missions') || '[]');
+      if (Array.isArray(saved)) {
+        return Array.from(new Set([...saved, ...base]));
+      }
+    } catch {
+      // ignore
+    }
+    return base;
+  });
   const [resumeOpen, setResumeOpen] = useState<boolean>(false);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+
+  const markMissionCompleted = useCallback((sectionId: string) => {
+    setCompletedMissions((prev) => {
+      if (prev.includes(sectionId)) return prev;
+      const next = [...prev, sectionId];
+      try {
+        localStorage.setItem('badal_completed_missions', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   // Mouse move tracking for 3D parallax
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -171,24 +197,37 @@ export function App() {
     setJourneyState('WORLD_ACTIVE');
   }, []);
 
-  // Select a transportation gateway from the world hub
-  const handleSelectSection = (sectionId: string) => {
-    if (VALID_SECTIONS.includes(sectionId)) {
-      setTransitDestination(sectionId);
-      setJourneyState('IN_TRANSIT');
-    }
-  };
+  // Select a transportation gateway from the world hub (guarded against duplicate transit triggers)
+  const handleSelectSection = useCallback((sectionId: string) => {
+    if (!VALID_SECTIONS.includes(sectionId)) return;
+    if (journeyState === 'IN_TRANSIT' && transitDestination) return;
+    setTransitDestination(sectionId);
+    setJourneyState('IN_TRANSIT');
+  }, [journeyState, transitDestination]);
+
+  // Direct section navigation without vehicle transit (preserves original instant navigation)
+  const handleDirectNavigate = useCallback((sectionId: string) => {
+    if (!VALID_SECTIONS.includes(sectionId)) return;
+    setTransitDestination(null);
+    setCurrentSection(sectionId);
+    window.location.hash = `#${sectionId}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setJourneyState('DESTINATION_ACTIVE');
+    markMissionCompleted(sectionId);
+  }, [markMissionCompleted]);
 
   // Arrival at destination after vehicle transit journey
   const handleTransitArrival = useCallback(() => {
     if (transitDestination) {
-      setCurrentSection(transitDestination);
-      window.location.hash = `#${transitDestination}`;
+      const dest = transitDestination;
+      setCurrentSection(dest);
+      window.location.hash = `#${dest}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTransitDestination(null);
       setJourneyState('DESTINATION_ACTIVE');
+      markMissionCompleted(dest);
     }
-  }, [transitDestination]);
+  }, [transitDestination, markMissionCompleted]);
 
   // BACK TO WORLD: Close destination and return to the active 3D world hub
   const handleBackToMenu = useCallback(() => {
@@ -258,8 +297,16 @@ export function App() {
       {/* 1. PERSISTENT 3D UNIVERSE CANVAS (EARTH -> SOLAR SYSTEM -> ORBIT -> LANDING -> WORLD) */}
       <WebGLErrorBoundary
         fallback={
-          <div className="absolute inset-0 bg-[#020408] flex items-center justify-center font-mono text-emerald-400">
-            [3D ENGINE FALLBACK // RETRYING CONTEXT]
+          <div className="absolute inset-0 bg-gradient-to-b from-[#020408] via-[#061322] to-[#020408] flex flex-col items-center justify-center font-mono text-emerald-400 gap-3 p-4 text-center z-0">
+            <span className="text-xs tracking-widest text-slate-400">[3D ENGINE FALLBACK // DIRECT OS NAVIGATION ACTIVE]</span>
+            {journeyState === 'EARTH_PHASE_A' && (
+              <button
+                onClick={() => handlePhaseAArrival(visitorName || 'PILOT')}
+                className="px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-xs hover:bg-emerald-500/25 cursor-pointer"
+              >
+                CONTINUE WITHOUT 3D
+              </button>
+            )}
           </div>
         }
       >
@@ -269,6 +316,7 @@ export function App() {
           landingProgress={landingProgress}
           mouseOffset={mouseOffset}
           reducedMotion={prefersReducedMotion}
+          activeSection={currentSection}
         />
       </WebGLErrorBoundary>
 
@@ -290,13 +338,36 @@ export function App() {
         />
       )}
 
-      {/* 3. TOP HUD CHROME */}
-      <HudHeader
-        currentSection={currentSection}
-        onBackToMenu={handleBackToMenu}
-        onResumeClick={() => setResumeOpen(true)}
-        onReplayLaunch={handleReplayLaunch}
-      />
+      {/* 3. TOP HUD CHROME (hidden during full-screen cinematic phases that render their own HUD) */}
+      {(journeyState === 'PILOT_WELCOME' || journeyState === 'WORLD_ACTIVE' || journeyState === 'DESTINATION_ACTIVE') && (
+        <HudHeader
+          currentSection={currentSection}
+          visitorName={visitorName || 'SPACE EXPLORER'}
+          onBackToMenu={handleBackToMenu}
+          onResumeClick={() => setResumeOpen(true)}
+          onReplayLaunch={handleReplayLaunch}
+        />
+      )}
+
+      {/* PHASE B: PLANETARY DESCENT & BADAL TOWER LANDING HUD (outside main z-10 stacking context) */}
+      {journeyState === 'LANDING' && (
+        <RocketLandingHUD
+          progress={landingProgress}
+          visitorName={visitorName}
+          onComplete={() => setJourneyState('WORLD_ACTIVE')}
+          onSkip={handleSkipLanding}
+        />
+      )}
+
+      {/* 3D TRANSPORTATION EXPERIENCE (outside main z-10 stacking context so z-50 stays above all HUDs) */}
+      {transitDestination && (
+        <TransportationManager
+          destinationId={transitDestination}
+          visitorName={visitorName}
+          onArrival={handleTransitArrival}
+          onChangeDestination={setTransitDestination}
+        />
+      )}
 
       {/* 4. MAIN INTERACTIVE AREA */}
       <main className="relative z-10 transition-opacity duration-300">
@@ -314,33 +385,17 @@ export function App() {
           </div>
         )}
 
-        {/* PHASE B: PLANETARY DESCENT & BADAL TOWER LANDING HUD */}
-        {journeyState === 'LANDING' && (
-          <RocketLandingHUD
-            progress={landingProgress}
-            onComplete={() => setJourneyState('WORLD_ACTIVE')}
-            onSkip={handleSkipLanding}
-          />
-        )}
-
         {/* WORLD ACTIVE: FUTURISTIC COUNTRY REVEAL & 9 TRANSPORTATION GATEWAYS */}
         {journeyState === 'WORLD_ACTIVE' && !currentSection && !transitDestination && (
           <div className="animate-fade-in">
             <WorldNavigationHub
               onSelectSection={handleSelectSection}
+              onDirectNavigate={handleDirectNavigate}
               onResumeClick={() => setResumeOpen(true)}
               visitorName={visitorName}
+              completedMissions={completedMissions}
             />
           </div>
-        )}
-
-        {/* 3D TRANSPORTATION EXPERIENCE (Plays upon selecting any of the 9 career gateways) */}
-        {transitDestination && (
-          <TransportationManager
-            destinationId={transitDestination}
-            onArrival={handleTransitArrival}
-            onChangeDestination={setTransitDestination}
-          />
         )}
 
         {/* VERIFIED PROFESSIONAL DESTINATION VIEWS */}
@@ -374,13 +429,15 @@ export function App() {
 
             {currentSection === 'technical-skills' && <TechnicalSkillsView />}
 
-            {currentSection === 'contact' && <ContactView />}
+            {currentSection === 'contact' && <ContactView onResumeClick={() => setResumeOpen(true)} />}
           </Suspense>
         )}
       </main>
 
-      {/* 5. BOTTOM HUD CHROME */}
-      <HudFooter currentSection={currentSection} />
+      {/* 5. BOTTOM HUD CHROME (hidden during full-screen cinematic phases) */}
+      {(journeyState === 'PILOT_WELCOME' || journeyState === 'WORLD_ACTIVE' || journeyState === 'DESTINATION_ACTIVE') && (
+        <HudFooter currentSection={currentSection} />
+      )}
 
       {/* 6. DIGITAL RESUME DOWNLOAD MODAL */}
       <ResumeModal

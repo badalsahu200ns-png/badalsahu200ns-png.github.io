@@ -23,14 +23,19 @@ export function ExpeditionBike3D({
   const carbonMap = useMemo(() => getCarbonFiberTexture(), []);
   const brushedMetalMap = useMemo(() => getBrushedMetalTexture(), []);
 
-  // Rear tire kicked-up dust/gravel particles
+  // Rear tire kicked-up dust/gravel particles (deterministic PRNG)
   const dustParticles = useMemo(() => {
     const count = 90;
     const positions = new Float32Array(count * 3);
+    let seed = 204731;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 0.4;
-      positions[i * 3 + 1] = 0.15 + Math.random() * 0.5;
-      positions[i * 3 + 2] = 1.35 + Math.random() * 1.6;
+      positions[i * 3] = (rand() - 0.5) * 0.4;
+      positions[i * 3 + 1] = 0.15 + rand() * 0.5;
+      positions[i * 3 + 2] = 1.35 + rand() * 1.6;
     }
     return positions;
   }, []);

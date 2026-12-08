@@ -1,22 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Radio, CheckCircle2, FastForward } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 
 interface RocketLandingHUDProps {
   progress: number; // 0.0 to 1.0
+  visitorName?: string;
   onComplete: () => void;
   onSkip?: () => void;
 }
 
-export function RocketLandingHUD({ progress, onComplete, onSkip }: RocketLandingHUDProps) {
-  const [hasPlayedTouchdown, setHasPlayedTouchdown] = useState(false);
+export function RocketLandingHUD({ progress, visitorName = 'PILOT', onComplete, onSkip }: RocketLandingHUDProps) {
+  const hasPlayedTouchdownRef = useRef(false);
 
   useEffect(() => {
-    if (progress >= 0.88 && !hasPlayedTouchdown) {
-      setHasPlayedTouchdown(true);
+    if (progress >= 0.88 && !hasPlayedTouchdownRef.current) {
+      hasPlayedTouchdownRef.current = true;
       soundEngine.playTouchdown();
     }
-  }, [progress, hasPlayedTouchdown]);
+  }, [progress]);
 
   useEffect(() => {
     if (progress >= 1.0) {
@@ -125,13 +126,13 @@ export function RocketLandingHUD({ progress, onComplete, onSkip }: RocketLanding
             </div>
             <div>
               <div className="font-mono text-xs font-bold text-emerald-400 tracking-widest uppercase">
-                TOUCHDOWN CONFIRMED &bull; DOCKED
+                A NEW WORLD. A NEW EXPLORATION. &bull; PILOT: {visitorName.toUpperCase()}
               </div>
               <h3 className="text-lg sm:text-xl font-display font-black text-white uppercase tracking-tight">
-                WELCOME TO BADAL // 001
+                WELCOME TO BADAL&apos;S WORLD
               </h3>
               <p className="font-mono text-[11px] text-slate-300 mt-0.5">
-                Global Technology &amp; Space Command &bull; Initializing Professional Operating System...
+                Touchdown at Badal Tower &bull; Initializing BADAL // 001 Professional Operating System...
               </p>
             </div>
           </div>

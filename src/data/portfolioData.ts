@@ -137,6 +137,11 @@ export interface CuratedProject {
   displayTitle: string;
   category: string;
   customDescription: string;
+  problemStatement?: string;
+  solution?: string;
+  contribution?: string;
+  architecture?: string;
+  keyFeatures?: string[];
   technologyTags: string[];
   demoUrl?: string | null;
   repositoryUrl?: string | null;
@@ -144,6 +149,7 @@ export interface CuratedProject {
   video?: string | null;
   caseStudyUrl?: string | null;
   verifiedMetrics?: string;
+  domainTheme?: string;
 }
 
 export interface GithubProject {
@@ -166,6 +172,11 @@ export interface MergedProject {
   title: string;
   category: string;
   description: string;
+  problemStatement: string;
+  solution: string;
+  contribution: string;
+  architecture: string;
+  keyFeatures: string[];
   technologies: string[];
   demoUrl?: string | null;
   githubUrl?: string | null;
@@ -173,6 +184,7 @@ export interface MergedProject {
   video?: string | null;
   caseStudyUrl?: string | null;
   metrics: string;
+  domainTheme: string;
   stars: number;
   forks: number;
   featured: boolean;
@@ -190,8 +202,11 @@ export const skillsData: SkillsData = skillsJson as SkillsData;
 export const curatedProjectsData: CuratedProject[] = projectsJson as CuratedProject[];
 export const githubProjectsData: GithubProject[] = githubProjectsJson as GithubProject[];
 
+export const GITHUB_REPOSITORIES_URL = 'https://github.com/badalsahu200ns-png?tab=repositories';
+
 /**
  * Merge manually curated portfolio metadata with automatically synchronized GitHub repositories.
+ * All public repositories receive equal visual importance and structured case-study metadata.
  */
 export function getMergedProjects(): MergedProject[] {
   const mergedMap = new Map<string, MergedProject>();
@@ -204,25 +219,37 @@ export function getMergedProjects(): MergedProject[] {
       title: curated.displayTitle,
       category: curated.category,
       description: curated.customDescription,
+      problemStatement:
+        curated.problemStatement ||
+        'Solving high-friction analytical, operational, or user-experience bottlenecks with domain-specific software and intelligence.',
+      solution: curated.solution || curated.customDescription,
+      contribution:
+        curated.contribution ||
+        'Designed, architected, and implemented the end-to-end solution and verified documentation.',
+      architecture:
+        curated.architecture ||
+        `${curated.technologyTags.slice(0, 3).join(' → ')} → Verified Output`,
+      keyFeatures: curated.keyFeatures || curated.technologyTags,
       technologies: curated.technologyTags,
       demoUrl: curated.demoUrl,
       githubUrl: curated.repositoryUrl,
       image: curated.image,
       video: curated.video,
       caseStudyUrl: curated.caseStudyUrl,
-      metrics: curated.verifiedMetrics || 'Verified Deployed System',
+      metrics: curated.verifiedMetrics || 'Verified Repository Implementation',
+      domainTheme: curated.domainTheme || 'analytics',
       stars: 0,
       forks: 0,
-      featured: curated.featured,
+      featured: true,
       priority: curated.priority,
-      source: 'curated'
+      source: 'curated',
     });
   });
 
-  // 2. Merge GitHub projects (excluding old portfolio and user profile repos)
-  githubProjectsData.forEach((gh) => {
+  // 2. Merge GitHub projects (excluding portfolio repo and profile metadata repo)
+  githubProjectsData.forEach((gh, idx) => {
     if (gh.name.endsWith('.github.io') || gh.name === 'badalsahu200ns-png') {
-      return; // Skip obsolete portfolio repo and profile readme repo
+      return;
     }
     const key = normalizeKey(gh.name);
     const existing = mergedMap.get(key);
@@ -239,36 +266,36 @@ export function getMergedProjects(): MergedProject[] {
       }
       existing.source = 'merged';
     } else {
-      // Uncurated public github repo
+      const techs = gh.language
+        ? [gh.language, ...gh.topics.slice(0, 3)]
+        : gh.topics.slice(0, 4);
       mergedMap.set(key, {
         id: gh.name,
-        title: gh.name.replace(/[-_]/g, ' '),
-        category: 'Public Repository',
+        title: gh.name.replace(/[-_]+/g, ' ').trim(),
+        category: 'Public GitHub Repository',
         description: gh.description || 'Public open-source repository.',
-        technologies: gh.language ? [gh.language, ...gh.topics.slice(0, 3)] : gh.topics.slice(0, 4),
-        demoUrl: gh.homepage,
+        problemStatement: `Addressing real-world workflow requirements captured in ${gh.name}.`,
+        solution: gh.description || 'Open-source implementation published on GitHub.',
+        contribution: 'Authored and published the complete repository architecture and source code.',
+        architecture: `${techs.join(' → ') || 'Source Code'} → GitHub Repository`,
+        keyFeatures: techs.length > 0 ? techs : ['Open-Source Implementation'],
+        technologies: techs.length > 0 ? techs : ['Source Code'],
+        demoUrl: gh.homepage || null,
         githubUrl: gh.githubUrl,
         image: null,
         video: null,
         caseStudyUrl: null,
-        metrics: `${gh.stars} Stars · ${gh.forks} Forks`,
+        metrics: gh.language ? `Primary stack: ${gh.language}` : 'Verified Public Repository',
+        domainTheme: 'devtools',
         stars: gh.stars,
         forks: gh.forks,
-        featured: false,
-        priority: 99,
+        featured: true,
+        priority: 20 + idx,
         updatedAt: gh.updatedAt,
-        source: 'github'
+        source: 'github',
       });
     }
   });
 
-  return Array.from(mergedMap.values()).sort((a, b) => {
-    if (a.featured !== b.featured) {
-      return a.featured ? -1 : 1;
-    }
-    if (a.priority !== b.priority) {
-      return a.priority - b.priority;
-    }
-    return (b.stars || 0) - (a.stars || 0);
-  });
+  return Array.from(mergedMap.values()).sort((a, b) => a.priority - b.priority);
 }

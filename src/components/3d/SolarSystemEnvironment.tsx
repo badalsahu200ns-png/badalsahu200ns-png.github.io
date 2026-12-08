@@ -1,11 +1,20 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface SolarSystemEnvironmentProps {
   stage: string;
   progress: number; // 0 to 1
   reducedMotion?: boolean;
+}
+
+function seededRandom(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
 }
 
 // Procedural texture helper for planets without external image dependencies
@@ -289,9 +298,65 @@ export function SolarSystemEnvironment({
   const earthCloudsRef = useRef<THREE.Mesh>(null);
   const badalPlanetRef = useRef<THREE.Mesh>(null);
   const badalCloudsRef = useRef<THREE.Mesh>(null);
+  const spaceStationsRef = useRef<THREE.Group>(null);
+  const hqCloudsRef = useRef<THREE.Group>(null);
+  const smokeRef = useRef<THREE.Points>(null);
   const sunRef = useRef<THREE.Mesh>(null);
   const sunCoronaRef = useRef<THREE.Mesh>(null);
   const saturnRingsRef = useRef<THREE.Mesh>(null);
+  const portalOuterRef = useRef<THREE.Mesh>(null);
+  const portalInnerRef = useRef<THREE.Mesh>(null);
+  const portalParticlesRef = useRef<THREE.Points>(null);
+
+  // Load BADAL SAHU TECHWORKS emblem texture for HQ billboard
+  const [techworksTex, setTechworksTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    let mounted = true;
+    loader.load(
+      `${import.meta.env.BASE_URL}images/badal-sahu-techworks.jpg`,
+      (tex) => {
+        if (mounted) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          setTechworksTex(tex);
+        } else {
+          tex.dispose();
+        }
+      },
+      undefined,
+      () => {
+        // Fallback silently if texture missing
+      }
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      techworksTex?.dispose();
+    };
+  }, [techworksTex]);
+
+  // Launchpad exhaust smoke particles
+  const smokeData = useMemo(() => {
+    const rand = seededRandom(3003);
+    const count = 160;
+    const positions = new Float32Array(count * 3);
+    const velocities = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const a = rand() * Math.PI * 2;
+      const r = rand() * 0.6;
+      positions[i * 3] = Math.cos(a) * r;
+      positions[i * 3 + 1] = rand() * 0.4;
+      positions[i * 3 + 2] = Math.sin(a) * r;
+      velocities[i * 3] = Math.cos(a) * (0.4 + rand() * 1.2);
+      velocities[i * 3 + 1] = 0.2 + rand() * 0.6;
+      velocities[i * 3 + 2] = Math.sin(a) * (0.4 + rand() * 1.2);
+    }
+    return { positions, velocities };
+  }, []);
 
   // Planet meshes
   const mercuryRef = useRef<THREE.Mesh>(null);
@@ -302,7 +367,7 @@ export function SolarSystemEnvironment({
   const uranusRef = useRef<THREE.Mesh>(null);
   const neptuneRef = useRef<THREE.Mesh>(null);
 
-  // Textures memoized
+  // Textures memoized + disposed on unmount
   const textures = useMemo(() => {
     return {
       sun: createPlanetTexture('sun'),
@@ -320,43 +385,66 @@ export function SolarSystemEnvironment({
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      Object.values(textures).forEach((tex) => tex.dispose());
+    };
+  }, [textures]);
+
+  // Scene 4 Energy Portal vortex particles
+  const portalParticleData = useMemo(() => {
+    const rand = seededRandom(9009);
+    const count = 180;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + rand() * 0.2;
+      const r = 3.2 + rand() * 3.4;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = Math.sin(a) * r;
+      pos[i * 3 + 2] = (rand() - 0.5) * 4.5;
+    }
+    return pos;
+  }, []);
+
   // Asteroid belt particles between Mars and Jupiter
   const asteroidData = useMemo(() => {
+    const rand = seededRandom(4004);
     const count = 450;
     const positions = new Float32Array(count * 3);
     const scales = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
-      const radius = 62 + (Math.random() - 0.5) * 8;
-      const y = (Math.random() - 0.5) * 4;
+      const angle = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.15;
+      const radius = 62 + (rand() - 0.5) * 8;
+      const y = (rand() - 0.5) * 4;
       positions[i * 3] = Math.cos(angle) * radius;
       positions[i * 3 + 1] = y;
       positions[i * 3 + 2] = Math.sin(angle) * radius - 45;
-      scales[i] = Math.random() * 0.35 + 0.1;
+      scales[i] = rand() * 0.35 + 0.1;
     }
     return { positions, scales };
   }, []);
 
   // Deep space background starfield
   const starData = useMemo(() => {
+    const rand = seededRandom(5005);
     const count = 2800;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i++) {
-      const u = Math.random();
-      const v = Math.random();
+      const u = rand();
+      const v = rand();
       const theta = u * 2.0 * Math.PI;
       const phi = Math.acos(2.0 * v - 1.0);
-      const r = 260 + Math.random() * 100;
+      const r = 260 + rand() * 100;
 
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
 
       // Star hues: mostly white with subtle cyan, yellow and blue-violet
-      const hueChoice = Math.random();
+      const hueChoice = rand();
       if (hueChoice < 0.7) {
         colors[i * 3] = 0.95;
         colors[i * 3 + 1] = 0.98;
@@ -383,9 +471,41 @@ export function SolarSystemEnvironment({
     if (earthRef.current) earthRef.current.rotation.y += delta * 0.05;
     if (earthCloudsRef.current) earthCloudsRef.current.rotation.y += delta * 0.075;
 
-    // BADAL//001 destination rotation & clouds
-    if (badalPlanetRef.current) badalPlanetRef.current.rotation.y += delta * 0.035;
-    if (badalCloudsRef.current) badalCloudsRef.current.rotation.y += delta * 0.055;
+    // BADAL//001 destination rotation & clouds & orbiting space stations
+    if (badalPlanetRef.current) badalPlanetRef.current.rotation.y += delta * 0.045;
+    if (badalCloudsRef.current) badalCloudsRef.current.rotation.y += delta * 0.068;
+    if (spaceStationsRef.current) {
+      spaceStationsRef.current.rotation.y += delta * 0.14;
+    }
+
+    // Animated clouds around Badal Sahu Techworks HQ
+    if (hqCloudsRef.current) {
+      hqCloudsRef.current.children.forEach((c, idx) => {
+        c.position.x = Math.sin(time * 0.25 + idx * 1.7) * 2.8;
+      });
+    }
+
+    // Launch exhaust smoke plume during ignition / liftoff
+    if (smokeRef.current) {
+      const activeSmoke = stage === 'countdown' || (stage === 'travel' && progress < 0.2);
+      smokeRef.current.visible = activeSmoke;
+      if (activeSmoke) {
+        const pos = smokeRef.current.geometry.attributes.position.array as Float32Array;
+        for (let i = 0; i < pos.length / 3; i++) {
+          pos[i * 3] += smokeData.velocities[i * 3] * delta * 1.8;
+          pos[i * 3 + 1] += smokeData.velocities[i * 3 + 1] * delta * 1.2;
+          pos[i * 3 + 2] += smokeData.velocities[i * 3 + 2] * delta * 1.8;
+          if (pos[i * 3 + 1] > 1.6 || Math.hypot(pos[i * 3], pos[i * 3 + 2]) > 2.6) {
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.random() * 0.35;
+            pos[i * 3] = Math.cos(a) * r;
+            pos[i * 3 + 1] = 0.05;
+            pos[i * 3 + 2] = Math.sin(a) * r;
+          }
+        }
+        smokeRef.current.geometry.attributes.position.needsUpdate = true;
+      }
+    }
 
     // Sun corona pulsation
     if (sunCoronaRef.current) {
@@ -401,6 +521,11 @@ export function SolarSystemEnvironment({
     if (saturnRef.current) saturnRef.current.rotation.y += delta * 0.11;
     if (uranusRef.current) uranusRef.current.rotation.z += delta * 0.09;
     if (neptuneRef.current) neptuneRef.current.rotation.y += delta * 0.08;
+
+    // Scene 4 Energy Portal rotation & shimmer
+    if (portalOuterRef.current) portalOuterRef.current.rotation.z += delta * 0.65;
+    if (portalInnerRef.current) portalInnerRef.current.rotation.z -= delta * 1.1;
+    if (portalParticlesRef.current) portalParticlesRef.current.rotation.z += delta * 0.45;
   });
 
   // Calculate dynamic Earth placement relative to flight stage
@@ -410,7 +535,8 @@ export function SolarSystemEnvironment({
   // Stage 4 (arrival): BADAL//001 planet dominates the view.
 
   const isPreLaunch = stage === 'auth' || stage === 'checklist' || stage === 'countdown';
-  const isLaunching = stage === 'launch' || stage === 'travel' && progress < 0.25;
+  const isLaunching = stage === 'launch' || (stage === 'travel' && progress < 0.25);
+  const showEarthBase = isPreLaunch || isLaunching;
 
   // Earth coordinates:
   // When pre-launch, Earth is right below rocket: rocket is at [0, 0, 0], Earth center is [0, -6.2, 0.4] with radius 6.0
@@ -424,6 +550,8 @@ export function SolarSystemEnvironment({
     : isLaunching
     ? 0.2 + progress * 75
     : 45;
+  // Earth shrinks naturally in perspective as it recedes, enhanced by subtle scale attenuation
+  const earthScale = isPreLaunch ? 1 : isLaunching ? Math.max(0.55, 1 - progress * 1.4) : 0.7;
 
   return (
     <group>
@@ -458,8 +586,8 @@ export function SolarSystemEnvironment({
         <pointLight color="#fff7ed" intensity={4.5} distance={380} decay={1.2} />
       </group>
 
-      {/* 3. EARTH & LAUNCHPAD ENVIRONMENT */}
-      <group position={[0, earthY, earthZ]}>
+      {/* 3. EARTH & BADAL SAHU TECHWORKS HQ + LAUNCHPAD ENVIRONMENT */}
+      <group position={[0, earthY, earthZ]} scale={[earthScale, earthScale, earthScale]}>
         {/* Earth Planet Sphere */}
         <mesh ref={earthRef} receiveShadow>
           <sphereGeometry args={[6.0, 64, 64]} />
@@ -494,28 +622,146 @@ export function SolarSystemEnvironment({
           />
         </mesh>
 
-        {/* Launchpad Platform on the surface of Earth (only visible during launch sequence) */}
-        {isPreLaunch && (
+        {/* BADAL SAHU TECHWORKS HEADQUARTERS & DEDICATED LAUNCHPAD */}
+        {showEarthBase && (
           <group position={[0, 6.0, 0]}>
-            {/* Hexagonal Gantry Base */}
-            <mesh position={[0, -0.05, 0]}>
-              <cylinderGeometry args={[1.4, 1.8, 0.25, 6]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.85} roughness={0.3} />
+            {/* Hexagonal Gantry Launchpad Base */}
+            <mesh position={[0, -0.05, 0]} receiveShadow>
+              <cylinderGeometry args={[1.55, 1.95, 0.28, 6]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.88} roughness={0.28} />
+            </mesh>
+            {/* Glowing Pad Perimeter Ring */}
+            <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[1.25, 1.45, 6]} />
+              <meshBasicMaterial color="#00e5ff" transparent opacity={0.75} />
             </mesh>
             {/* Launch Guidance Pad Lights */}
-            <pointLight position={[0, 0.4, 0]} color="#38bdf8" intensity={2.5} distance={8} />
-            <pointLight position={[-1.2, 0.2, 0]} color="#10b981" intensity={1.5} distance={5} />
-            <pointLight position={[1.2, 0.2, 0]} color="#10b981" intensity={1.5} distance={5} />
+            <pointLight position={[0, 0.45, 0]} color="#38bdf8" intensity={3.0} distance={9} />
+            <pointLight position={[-1.2, 0.25, 0]} color="#10b981" intensity={2.0} distance={6} />
+            <pointLight position={[1.2, 0.25, 0]} color="#10b981" intensity={2.0} distance={6} />
 
-            {/* Launchpad Support Towers */}
-            <mesh position={[-1.3, 0.8, -0.6]}>
-              <boxGeometry args={[0.15, 1.8, 0.15]} />
+            {/* Launchpad Support Towers & Clamp Arms */}
+            <mesh position={[-1.3, 0.9, -0.6]}>
+              <boxGeometry args={[0.16, 1.9, 0.16]} />
               <meshStandardMaterial color="#334155" metalness={0.9} />
             </mesh>
-            <mesh position={[1.3, 0.8, -0.6]}>
-              <boxGeometry args={[0.15, 1.8, 0.15]} />
+            <mesh position={[1.3, 0.9, -0.6]}>
+              <boxGeometry args={[0.16, 1.9, 0.16]} />
               <meshStandardMaterial color="#334155" metalness={0.9} />
             </mesh>
+            {/* Service umbilical arm */}
+            <mesh position={[-0.75, 1.35, -0.45]}>
+              <boxGeometry args={[1.1, 0.08, 0.12]} />
+              <meshStandardMaterial color="#06b6d4" emissive="#0891b2" emissiveIntensity={0.8} />
+            </mesh>
+
+            {/* Connecting Skybridge from Techworks HQ to Launchpad */}
+            <mesh position={[-1.9, 0.38, -0.35]}>
+              <boxGeometry args={[1.5, 0.12, 0.42]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.85} roughness={0.25} />
+            </mesh>
+            <mesh position={[-1.9, 0.46, -0.35]}>
+              <boxGeometry args={[1.45, 0.03, 0.08]} />
+              <meshBasicMaterial color="#10b981" />
+            </mesh>
+
+            {/* BADAL SAHU TECHWORKS FUTURISTIC HEADQUARTERS BUILDING */}
+            <group position={[-2.95, 0, -0.45]}>
+              {/* HQ Foundation Plaza */}
+              <mesh position={[0, 0.05, 0]} receiveShadow>
+                <boxGeometry args={[2.1, 0.16, 1.65]} />
+                <meshStandardMaterial color="#0f172a" metalness={0.85} roughness={0.3} />
+              </mesh>
+              {/* Main Futuristic Glass & Titanium Office Tower */}
+              <mesh position={[0, 0.88, 0]} castShadow>
+                <boxGeometry args={[1.55, 1.55, 1.1]} />
+                <meshStandardMaterial color="#0b1528" metalness={0.92} roughness={0.14} />
+              </mesh>
+              {/* Illuminated Glass Curtain Bands */}
+              {[0.4, 0.72, 1.04, 1.36].map((yPos, idx) => (
+                <mesh key={idx} position={[0, yPos, 0]}>
+                  <boxGeometry args={[1.58, 0.09, 1.13]} />
+                  <meshStandardMaterial
+                    color="#06b6d4"
+                    emissive={idx % 2 === 0 ? '#06b6d4' : '#10b981'}
+                    emissiveIntensity={1.4}
+                  />
+                </mesh>
+              ))}
+              {/* Wing Annex */}
+              <mesh position={[-0.9, 0.45, 0.1]}>
+                <boxGeometry args={[0.55, 0.85, 0.85]} />
+                <meshStandardMaterial color="#1e293b" metalness={0.9} roughness={0.2} />
+              </mesh>
+              {/* Rooftop Observatory Crown & Antenna Spire */}
+              <mesh position={[0, 1.72, 0]}>
+                <cylinderGeometry args={[0.35, 0.55, 0.22, 8]} />
+                <meshStandardMaterial color="#0284c7" emissive="#0284c7" emissiveIntensity={0.8} metalness={0.8} />
+              </mesh>
+              <mesh position={[0, 2.08, 0]}>
+                <cylinderGeometry args={[0.02, 0.05, 0.6, 8]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.95} />
+              </mesh>
+              <pointLight position={[0, 2.4, 0]} color="#00e5ff" intensity={2.2} distance={8} />
+
+              {/* Holographic BADAL SAHU TECHWORKS Logo Crest Panel */}
+              {techworksTex && (
+                <mesh position={[0, 1.12, 0.59]}>
+                  <planeGeometry args={[0.85, 0.85]} />
+                  <meshBasicMaterial map={techworksTex} transparent />
+                </mesh>
+              )}
+
+              {/* Office Signage Display: BADAL SAHU TECHWORKS */}
+              <group position={[0, 1.9, 0.62]}>
+                <mesh position={[0, 0, -0.04]}>
+                  <boxGeometry args={[2.15, 0.34, 0.06]} />
+                  <meshStandardMaterial color="#020617" metalness={0.9} roughness={0.2} />
+                </mesh>
+                <mesh position={[0, 0, -0.01]}>
+                  <boxGeometry args={[2.2, 0.38, 0.02]} />
+                  <meshBasicMaterial color="#00e5ff" transparent opacity={0.35} />
+                </mesh>
+                <Text
+                  fontSize={0.14}
+                  color="#38bdf8"
+                  anchorX="center"
+                  anchorY="middle"
+                  outlineWidth={0.008}
+                  outlineColor="#000000"
+                >
+                  BADAL SAHU TECHWORKS
+                </Text>
+              </group>
+            </group>
+
+            {/* Launch Exhaust Smoke & Ignition Plume */}
+            <points ref={smokeRef} visible={false} position={[0, 0.15, 0]}>
+              <bufferGeometry>
+                <bufferAttribute attach="attributes-position" args={[smokeData.positions, 3]} />
+              </bufferGeometry>
+              <pointsMaterial
+                size={0.42}
+                color="#e2e8f0"
+                transparent
+                opacity={0.55}
+                depthWrite={false}
+              />
+            </points>
+
+            {/* Drifting Atmospheric Clouds around HQ */}
+            <group ref={hqCloudsRef}>
+              {[
+                [-1.8, 2.3, -1.6],
+                [1.6, 2.6, -1.8],
+                [0.2, 3.0, -2.4],
+              ].map((p, idx) => (
+                <mesh key={idx} position={p as [number, number, number]} scale={[1.6, 0.45, 0.8]}>
+                  <sphereGeometry args={[0.48, 12, 10]} />
+                  <meshBasicMaterial color="#bae6fd" transparent opacity={0.16} depthWrite={false} />
+                </mesh>
+              ))}
+            </group>
           </group>
         )}
       </group>
@@ -601,7 +847,42 @@ export function SolarSystemEnvironment({
         </mesh>
       </group>
 
-      {/* 5. DESTINATION EXOPLANET: BADAL // 001 */}
+      {/* 5. SCENE 4 ENERGY PORTAL (Gateway before BADAL//001) */}
+      <group position={[0, 0.7, -120]}>
+        <mesh ref={portalOuterRef}>
+          <torusGeometry args={[5.4, 0.16, 16, 72]} />
+          <meshStandardMaterial
+            color="#10b981"
+            emissive="#10b981"
+            emissiveIntensity={1.6}
+            metalness={0.85}
+            roughness={0.2}
+          />
+        </mesh>
+        <mesh ref={portalInnerRef}>
+          <torusGeometry args={[4.4, 0.1, 14, 64]} />
+          <meshBasicMaterial color="#76ff03" transparent opacity={0.85} />
+        </mesh>
+        <mesh>
+          <ringGeometry args={[3.4, 4.35, 64]} />
+          <meshBasicMaterial
+            color="#f59e0b"
+            transparent
+            opacity={0.18}
+            side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <points ref={portalParticlesRef}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[portalParticleData, 3]} />
+          </bufferGeometry>
+          <pointsMaterial size={0.22} color="#34d399" transparent opacity={0.85} />
+        </points>
+        <pointLight color="#10b981" intensity={5.5} distance={28} />
+      </group>
+
+      {/* 6. DESTINATION EXOPLANET: BADAL // 001 */}
       {/* Positioned ahead along the flight vector: Z = -140 */}
       <group position={[0, -2, -145]}>
         {/* Exoplanet Sphere */}
@@ -626,17 +907,56 @@ export function SolarSystemEnvironment({
           />
         </mesh>
 
-        {/* Luminous Turquoise/Cyan Rayleigh Atmosphere Halo */}
+        {/* Luminous Neon Blue & Green Dual Atmosphere Halos */}
         <mesh>
-          <sphereGeometry args={[16.35, 48, 48]} />
+          <sphereGeometry args={[16.38, 48, 48]} />
           <meshBasicMaterial
             color="#06b6d4"
             transparent
-            opacity={0.3}
+            opacity={0.34}
             blending={THREE.AdditiveBlending}
             side={THREE.BackSide}
           />
         </mesh>
+        <mesh>
+          <sphereGeometry args={[16.75, 48, 48]} />
+          <meshBasicMaterial
+            color="#10b981"
+            transparent
+            opacity={0.22}
+            blending={THREE.AdditiveBlending}
+            side={THREE.BackSide}
+          />
+        </mesh>
+
+        {/* Orbiting Space Stations & Orbital Ring Array */}
+        <group ref={spaceStationsRef}>
+          <mesh rotation={[Math.PI / 2.3, 0.2, 0]}>
+            <torusGeometry args={[19.2, 0.045, 8, 96]} />
+            <meshBasicMaterial color="#00e5ff" transparent opacity={0.28} />
+          </mesh>
+          {[
+            [18.8, 4.5, 4.0],
+            [-18.2, 5.2, -5.0],
+            [4.5, 8.5, 17.5],
+          ].map((pos, idx) => (
+            <group key={idx} position={pos as [number, number, number]}>
+              <mesh>
+                <cylinderGeometry args={[0.25, 0.25, 1.1, 10]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+              </mesh>
+              <mesh>
+                <boxGeometry args={[2.2, 0.04, 0.48]} />
+                <meshStandardMaterial color="#0284c7" emissive="#06b6d4" emissiveIntensity={0.6} metalness={0.85} />
+              </mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.55, 0.04, 8, 20]} />
+                <meshBasicMaterial color="#10b981" />
+              </mesh>
+              <pointLight color="#00e5ff" intensity={1.8} distance={8} />
+            </group>
+          ))}
+        </group>
 
         {/* BADAL TOWER Landmark Beacon Spire rising into the upper atmosphere */}
         <group position={[0, 15.9, 0]}>

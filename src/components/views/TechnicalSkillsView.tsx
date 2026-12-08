@@ -2,6 +2,7 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { skillsData } from '../../data/portfolioData';
 import type { TechnicalSkillCategory } from '../../data/portfolioData';
 import { WebGLErrorBoundary } from '../common/WebGLErrorBoundary';
+import { WorldDestinationStage3D } from '../3d/WorldDestinationStage3D';
 import { CheckCircle2, Box, Eye, Sparkles, Loader2 } from 'lucide-react';
 
 const SkillsConstellationCanvas = lazy(() =>
@@ -47,14 +48,14 @@ export function TechnicalSkillsView() {
     <div className="relative min-h-screen pt-24 pb-20 px-4 sm:px-8 max-w-7xl mx-auto z-10">
       
       {/* Header HUD */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-6 border-b border-white/[0.08]">
         <div>
           <div className="inline-flex items-center gap-2 text-emerald-400 font-mono text-xs tracking-widest uppercase mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            08 // 3D CONSTELLATION &amp; TECHNICAL MATRIX
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            08 // TECHNICAL SKILLS WORLD &bull; 3D TECHNOLOGY CONSTELLATION
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            TECHNICAL <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">SKILLS</span>
+            TECHNICAL <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300">SKILLS</span>
           </h2>
         </div>
 
@@ -87,6 +88,11 @@ export function TechnicalSkillsView() {
       </div>
 
       {/* Career Technology Orbit Progression Banner */}
+      <WorldDestinationStage3D
+        kind="technical-skills"
+        title="3D TECHNOLOGY CONSTELLATION & STACK"
+        subtitle="Business Analytics, Data Analytics, Business Intelligence, AI & Generative AI, Cloud & Data Platforms, and Software Development — sourced from skills.json with zero fabricated percentages."
+      />
       <div className="mb-8 p-5 sm:p-6 rounded-2xl border border-emerald-500/25 bg-[#080c16]/90 backdrop-blur-md relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-white/[0.06]">
           <span className="font-mono text-xs text-emerald-400 tracking-wider uppercase font-semibold flex items-center gap-2">

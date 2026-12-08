@@ -6,6 +6,7 @@ import { GithubIcon } from './icons/GithubIcon';
 import { LinkedinIcon } from './icons/LinkedinIcon';
 import { soundEngine } from '../utils/soundEngine';
 import { trackVisitorArrival } from '../services/visitorNotification';
+import { GiftBoxAndIDCard3D } from './3d/GiftBoxAndIDCard3D';
 
 interface SolarSystemEntryProps {
   onComplete: (visitorName: string) => void;
@@ -65,6 +66,16 @@ export function SolarSystemEntry({
   const [isWarpBoosting, setIsWarpBoosting] = useState(false);
   const animFrameRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
+  const latestPilotNameRef = useRef<string>(visitorName || inputVal || 'SPACE EXPLORER');
+  const onPhaseAArrivalRef = useRef(onPhaseAArrival);
+
+  useEffect(() => {
+    latestPilotNameRef.current = sanitizePilotName(visitorName || inputVal) || 'SPACE EXPLORER';
+  }, [visitorName, inputVal]);
+
+  useEffect(() => {
+    onPhaseAArrivalRef.current = onPhaseAArrival;
+  }, [onPhaseAArrival]);
 
   // Check reduced motion preference
   const prefersReducedMotion = typeof window !== 'undefined'
@@ -78,7 +89,7 @@ export function SolarSystemEntry({
 
   const handleAuthorize = useCallback(() => {
     const rawSanitized = sanitizePilotName(inputVal);
-    const finalName = rawSanitized || 'PILOT';
+    const finalName = rawSanitized || 'SPACE EXPLORER';
     setValidationError(null);
     setVisitorName(finalName);
     try {
@@ -103,7 +114,7 @@ export function SolarSystemEntry({
 
   // Skip or immediately advance
   const handleSkip = useCallback(() => {
-    const finalName = sanitizePilotName(visitorName || inputVal) || 'PILOT';
+    const finalName = sanitizePilotName(visitorName || inputVal) || 'SPACE EXPLORER';
     try {
       localStorage.setItem(STORAGE_KEY, finalName);
       sessionStorage.setItem(STORAGE_KEY, finalName);
@@ -205,14 +216,14 @@ export function SolarSystemEntry({
       setFlightProgress((prev) => {
         const next = prev + increment;
         if (next >= 1.0) {
-          if (onPhaseAArrival) {
-            onPhaseAArrival(visitorName || inputVal || 'PILOT');
+          if (onPhaseAArrivalRef.current) {
+            onPhaseAArrivalRef.current(latestPilotNameRef.current);
           } else {
             setStage('arrival');
           }
           return 1.0;
         }
-        if (next >= 0.95 && !onPhaseAArrival) {
+        if (next >= 0.95 && !onPhaseAArrivalRef.current) {
           setStage('arrival');
         }
         return next;
@@ -230,10 +241,10 @@ export function SolarSystemEntry({
 
   // Flight phase label calculation
   const getPhaseTelemetry = () => {
-    if (flightProgress < 0.22) return { code: 'PHASE 01 // ORBITAL TRAVEL', status: 'FIRE PROPULSION ENGAGED · ORBIT ESCAPE' };
-    if (flightProgress < 0.72) return { code: 'PHASE 02 // WARP CORRIDOR', status: 'HYPERSPACE DRIFT LOCKED · TRANSIT ACTIVE' };
-    if (flightProgress < 0.92) return { code: 'PHASE 03 // DESTINATION DETECTED', status: 'APPROACHING BADAL // 001 CAREER WORLD' };
-    return { code: 'PHASE 04 // ORBITAL INSERTION COMPLETE', status: 'STATION DOCKING SYNCHRONIZED · READY' };
+    if (flightProgress < 0.22) return { code: 'SCENE 02 // ROCKET LAUNCH', status: 'MAIN THRUSTERS IGNITED · ESCAPING EARTH ORBIT' };
+    if (flightProgress < 0.72) return { code: 'SCENE 03 // SOLAR SYSTEM TRANSIT', status: 'PASSING SUN, MERCURY, VENUS, MARS, JUPITER, SATURN, URANUS, NEPTUNE' };
+    if (flightProgress < 0.89) return { code: 'SCENE 04 // NEW WORLD & ENERGY PORTAL', status: 'VECTOR SHIFTING · ENTERING EMERALD ENERGY PORTAL' };
+    return { code: "SCENE 05 // BADAL'S WORLD 2.0", status: 'PORTAL CLEARED · WELCOME ABOARD' };
   };
 
   const telemetry = getPhaseTelemetry();
@@ -281,6 +292,15 @@ export function SolarSystemEntry({
         </WebGLErrorBoundary>
       )}
 
+      {/* 1.5 PERSONALIZED 3D GIFT BOX & PHYSICAL ID CARD (Upper-Left Corner on Opening Stage) */}
+      {(stage === 'auth' || stage === 'checklist') && (
+        <GiftBoxAndIDCard3D
+          visitorName={sanitizePilotName(inputVal || visitorName) || 'SPACE EXPLORER'}
+          onLaunchJourney={handleAuthorize}
+          reducedMotion={prefersReducedMotion}
+        />
+      )}
+
       {/* 2. Top Sovereign Command HUD */}
       <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4 sm:p-6 bg-gradient-to-b from-[#020408]/90 via-[#020408]/40 to-transparent pointer-events-none">
         
@@ -289,10 +309,10 @@ export function SolarSystemEntry({
           <div className="inline-flex items-center gap-2">
             <span className="px-2.5 py-1 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              BADAL // 001
+              BADAL&apos;S WORLD 2.0
             </span>
             <span className="text-slate-400 font-mono text-xs hidden sm:inline">
-              // CAREER WORLD EXPEDITION
+              // THE INTERACTIVE PROFESSIONAL UNIVERSE
             </span>
           </div>
           {stage === 'travel' && (
@@ -355,8 +375,8 @@ export function SolarSystemEntry({
 
       {/* 3. STEP 01: PILOT AUTHORIZATION PROTOCOL (Spacecraft Console) */}
       {stage === 'auth' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
-          <div className="max-w-lg w-full p-6 sm:p-8 rounded-2xl border border-emerald-500/30 bg-[#070b14]/90 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative overflow-hidden">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-none">
+          <div className="max-w-lg w-full p-6 sm:p-8 rounded-2xl border border-emerald-500/30 bg-[#070b14]/90 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative overflow-hidden pointer-events-auto">
             
             {/* Ambient Tech Glows */}
             <div className="absolute -top-24 -left-24 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
@@ -370,26 +390,33 @@ export function SolarSystemEntry({
 
             <div className="relative z-10 flex flex-col text-left">
               
-              {/* Header Status */}
-              <div className="inline-flex items-center gap-2 mb-2">
-                <Shield className="w-4 h-4 text-emerald-400" />
-                <span className="font-mono text-xs text-emerald-400 tracking-widest font-semibold uppercase">
-                  PILOT AUTHORIZATION PROTOCOL
-                </span>
+              {/* Header Status with BADAL SAHU TECHWORKS Crest */}
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="inline-flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-emerald-400" />
+                  <span className="font-mono text-xs text-emerald-400 tracking-widest font-semibold uppercase">
+                    BADAL SAHU TECHWORKS // LAUNCHPAD
+                  </span>
+                </div>
+                <img
+                  src={`${import.meta.env.BASE_URL}images/badal-sahu-techworks.jpg`}
+                  alt="Badal Sahu Techworks"
+                  className="w-11 h-11 rounded-full object-cover border border-cyan-400/60 shadow-[0_0_16px_rgba(0,229,255,0.4)] shrink-0"
+                />
               </div>
 
               {/* Title & Brand */}
               <h1 className="text-3xl sm:text-4xl font-display font-black uppercase tracking-tight text-white mb-1 drop-shadow-[0_0_25px_rgba(255,255,255,0.25)]">
-                WELCOME, PILOT
+                BADAL&apos;S WORLD 2.0
               </h1>
               
-              <div className="text-sm sm:text-base font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-emerald-300 uppercase tracking-widest mb-3">
-                ENTER CAREER WORLD
+              <div className="text-xs sm:text-sm font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-300 uppercase tracking-widest mb-3">
+                THE INTERACTIVE PROFESSIONAL UNIVERSE
               </div>
 
               <div className="flex items-center gap-2 font-mono text-xs text-cyan-400/90 mb-4">
                 <Rocket className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                <span>DESTINATION: BADAL // 001 CAREER WORLD</span>
+                <span>ORIGIN: BADAL SAHU TECHWORKS &rarr; BADAL&apos;S WORLD</span>
               </div>
 
               <p className="text-xs text-slate-300 font-mono leading-relaxed mb-6 border-l-2 border-emerald-400/80 pl-3 bg-white/[0.02] py-1.5">
@@ -415,7 +442,7 @@ export function SolarSystemEntry({
                     }}
                     placeholder="Enter your name (e.g. Maverick, Commander, Alex)"
                     maxLength={24}
-                    className="w-full px-4 py-3.5 rounded-xl border border-emerald-500/40 bg-black/80 text-white font-mono text-sm placeholder:text-slate-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all uppercase tracking-wider"
+                    className="w-full pl-4 pr-20 py-3.5 rounded-xl border border-emerald-500/40 bg-black/80 text-white font-mono text-sm placeholder:text-slate-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all uppercase tracking-wider"
                     autoFocus
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-slate-500 pointer-events-none">
@@ -462,8 +489,8 @@ export function SolarSystemEntry({
 
       {/* 4. STEP 02: PRE-LAUNCH SYSTEMS VERIFICATION CHECKLIST */}
       {stage === 'checklist' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
-          <div className="max-w-md w-full p-6 sm:p-8 rounded-2xl border border-cyan-500/40 bg-[#070b14]/95 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,229,255,0.25)] relative overflow-hidden animate-fade-in">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-none">
+          <div className="max-w-md w-full p-6 sm:p-8 rounded-2xl border border-cyan-500/40 bg-[#070b14]/95 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,229,255,0.25)] relative overflow-hidden animate-fade-in pointer-events-auto">
             
             {/* Mission Console Header */}
             <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
@@ -543,7 +570,7 @@ export function SolarSystemEntry({
 
       {/* 5. STEP 03: ANIMATED COUNTDOWN */}
       {stage === 'countdown' && (
-        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-auto">
+        <div className="relative z-40 min-h-screen flex items-center justify-center p-4 pointer-events-none">
           <div className="text-center flex flex-col items-center">
             <div className="font-mono text-xs text-cyan-400 tracking-widest uppercase mb-4 animate-pulse">
               [ LAUNCH SEQUENCE ENGAGED ]
@@ -567,7 +594,7 @@ export function SolarSystemEntry({
             </div>
 
             <p className="font-mono text-[11px] text-slate-500 mt-2">
-              {countdownVal > 0 ? 'IGNITING MAIN THRUSTERS...' : 'ROCKET CLAMPS RELEASED &bull; LIFTOFF!'}
+              {countdownVal > 0 ? 'IGNITING MAIN THRUSTERS...' : 'ROCKET CLAMPS RELEASED \u2022 LIFTOFF!'}
             </p>
           </div>
         </div>
@@ -619,9 +646,15 @@ export function SolarSystemEntry({
             
             {/* 1. Large Prominent Personalized Welcome */}
             <div className="mb-1">
+              <div className="font-mono text-xs text-emerald-400 tracking-[0.28em] uppercase mb-1">
+                WELCOME ABOARD, {(visitorName || 'SPACE EXPLORER').toUpperCase()}
+              </div>
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold uppercase tracking-tight text-white drop-shadow-[0_0_35px_rgba(255,255,255,0.25)]">
-                WELCOME, PILOT {visitorName.toUpperCase()}
+                WELCOME TO BADAL&apos;S WORLD
               </h2>
+              <div className="mt-2 font-mono text-sm sm:text-base text-amber-300 font-bold tracking-widest uppercase">
+                YOUR JOURNEY STARTS HERE.
+              </div>
             </div>
 
             {/* 2. Centered "TO" */}

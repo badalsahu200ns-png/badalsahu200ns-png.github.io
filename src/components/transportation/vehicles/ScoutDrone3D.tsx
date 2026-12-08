@@ -151,10 +151,10 @@ export function ScoutDrone3D({
 
   // Arm positions: Quad X layout
   const armCoords = [
-    { pos: [-1.2, 0.05, -0.95] as [number, number, number], rotY: -0.68, ref: rotorFLRef, isLeft: true, isFront: true },
-    { pos: [1.2, 0.05, -0.95] as [number, number, number], rotY: 0.68, ref: rotorFRRef, isLeft: false, isFront: true },
-    { pos: [-1.2, 0.05, 0.95] as [number, number, number], rotY: 0.68, ref: rotorRLRef, isLeft: true, isFront: false },
-    { pos: [1.2, 0.05, 0.95] as [number, number, number], rotY: -0.68, ref: rotorRRRef, isLeft: false, isFront: false },
+    { key: 'fl' as const, pos: [-1.2, 0.05, -0.95] as [number, number, number], rotY: -0.68, isLeft: true, isFront: true },
+    { key: 'fr' as const, pos: [1.2, 0.05, -0.95] as [number, number, number], rotY: 0.68, isLeft: false, isFront: true },
+    { key: 'rl' as const, pos: [-1.2, 0.05, 0.95] as [number, number, number], rotY: 0.68, isLeft: true, isFront: false },
+    { key: 'rr' as const, pos: [1.2, 0.05, 0.95] as [number, number, number], rotY: -0.68, isLeft: false, isFront: false },
   ];
 
   return (
@@ -205,7 +205,18 @@ export function ScoutDrone3D({
           </mesh>
 
           {/* Rotor Assembly (Controlled rotation in useFrame) */}
-          <group ref={arm.ref} position={[0, 0.2, 0]}>
+          <group
+            ref={
+              arm.key === 'fl'
+                ? rotorFLRef
+                : arm.key === 'fr'
+                ? rotorFRRef
+                : arm.key === 'rl'
+                ? rotorRLRef
+                : rotorRRRef
+            }
+            position={[0, 0.2, 0]}
+          >
             {/* Center Prop Hub */}
             <mesh material={motorBellMat}>
               <cylinderGeometry args={[0.08, 0.08, 0.08, 12]} />

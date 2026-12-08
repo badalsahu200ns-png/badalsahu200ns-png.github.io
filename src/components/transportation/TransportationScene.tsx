@@ -1,18 +1,14 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Text } from '@react-three/drei';
 import * as THREE from 'three';
-import type { DestinationConfig } from './TransportationConfig';
-
-// 9 Dedicated Realistic 3D Vehicles (Prompt Specification)
-import { ExecutiveHovercraft3D } from './vehicles/ExecutiveHovercraft3D';
-import { ScoutDrone3D } from './vehicles/ScoutDrone3D';
-import { MaglevTrain3D } from './vehicles/MaglevTrain3D';
-import { SpaceExplorer3D } from './vehicles/SpaceExplorer3D';
-import { ResearchSubmarine3D } from './vehicles/ResearchSubmarine3D';
-import { HighAltitudeBalloon3D } from './vehicles/HighAltitudeBalloon3D';
-import { ExpeditionBike3D } from './vehicles/ExpeditionBike3D';
-import { NeuralTransitPod3D } from './vehicles/NeuralTransitPod3D';
-import { AerialTransport3D } from './vehicles/AerialTransport3D';
+import {
+  type DestinationConfig,
+  type CameraMode,
+  getJourneyStage,
+} from './TransportationConfig';
+import { GLBVehicleRenderer } from './GLBVehicleRenderer';
+import { RiderAvatar3D } from './RiderAvatar3D';
 
 // 9 Dedicated 3D Environments
 import { SkylineEnvironment3D } from './environments/SkylineEnvironment3D';
@@ -28,60 +24,14 @@ import { AutonomousHighwayEnvironment3D } from './environments/AutonomousHighway
 interface TransportationSceneProps {
   config: DestinationConfig;
   progress: number;
+  cameraMode: CameraMode;
+  steering: number; // -1 (left) to +1 (right)
+  lateralX: number; // -3.5 to +3.5
+  throttle: number; // 0 to 1.4
   mouseOffset: { x: number; y: number };
   reducedMotion?: boolean;
 }
 
-/**
- * Vehicle Factory: strictly guarantees that each portfolio section gets its dedicated 3D vehicle
- * 01 HOVERCRAFT -> profile
- * 02 DRONE -> internships
- * 03 TRAIN -> experience
- * 04 SPACECRAFT -> projects
- * 05 SUBMARINE -> education
- * 06 BALLOON -> certifications
- * 07 MOTORCYCLE -> core-skills
- * 08 TRANSIT POD -> technical-skills
- * 09 JET -> contact
- */
-function VehicleRenderer({
-  tabId,
-  throttle,
-  banking,
-  reducedMotion,
-}: {
-  tabId: string;
-  throttle: number;
-  banking: { x: number; y: number };
-  reducedMotion: boolean;
-}) {
-  switch (tabId) {
-    case 'profile':
-      return <ExecutiveHovercraft3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'internships':
-      return <ScoutDrone3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'experience':
-      return <MaglevTrain3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'projects':
-      return <SpaceExplorer3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'education':
-      return <ResearchSubmarine3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'certifications':
-      return <HighAltitudeBalloon3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'core-skills':
-      return <ExpeditionBike3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'technical-skills':
-      return <NeuralTransitPod3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    case 'contact':
-      return <AerialTransport3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-    default:
-      return <ExecutiveHovercraft3D throttle={throttle} banking={banking} reducedMotion={reducedMotion} />;
-  }
-}
-
-/**
- * Environment Factory: strictly guarantees that each portfolio section gets its dedicated 3D environment
- */
 function EnvironmentRenderer({
   tabId,
   progress,
@@ -116,148 +66,259 @@ function EnvironmentRenderer({
 }
 
 /**
- * Cinematic Camera Rig: 4-phase camera path matching user prompt specifications
- * Phase 1 (0–1.2s, progress 0-0.24): Establishing 3/4 angle reveal swooping behind vehicle
- * Phase 2 (1.2–2.5s, progress 0.24-0.50): Acceleration run with FOV expansion
- * Phase 3 (2.5–3.8s, progress 0.50-0.76): Dynamic sweeping arc showing vehicle 3D profile & scenery parallax
- * Phase 4 (3.8–5.0s, progress 0.76-1.0): Deceleration & framing arrival at destination platform/gate
+ * Boarding & Destination Station Platforms at z = 0 (origin) and z = -35 (arrival)
  */
-function CinematicCameraRig({
+function StationPlatforms({ config }: { config: DestinationConfig }) {
+  return (
+    <group>
+      {/* Departure Boarding Station (z = 0) */}
+      <group position={[0, -0.25, 0]}>
+        <mesh receiveShadow>
+          <cylinderGeometry args={[3.4, 3.8, 0.2, 8]} />
+          <meshStandardMaterial color="#0f172a" metalness={0.85} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[2.8, 3.05, 32]} />
+          <meshBasicMaterial color={config.primaryColor} transparent opacity={0.65} />
+        </mesh>
+        {/* Boarding beacon posts */}
+        {[-2.4, 2.4].map((x, idx) => (
+          <mesh key={idx} position={[x, 0.65, -0.5]}>
+            <cylinderGeometry args={[0.06, 0.08, 1.2, 8]} />
+            <meshStandardMaterial color={config.primaryColor} emissive={config.primaryColor} emissiveIntensity={1.6} />
+          </mesh>
+        ))}
+        <group position={[0, 0.13, 2.3]} rotation={[-Math.PI / 2, 0, 0]}>
+          <Text fontSize={0.24} color={config.primaryColor} anchorX="center" anchorY="middle">
+            {config.departureStation.toUpperCase()}
+          </Text>
+        </group>
+      </group>
+
+      {/* Arrival Destination Terminal (z = -35) */}
+      <group position={[0, -0.25, -35]}>
+        <mesh receiveShadow>
+          <cylinderGeometry args={[4.2, 4.8, 0.25, 8]} />
+          <meshStandardMaterial color="#0b1220" metalness={0.9} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.2, 3.5, 32]} />
+          <meshBasicMaterial color={config.accentColor} transparent opacity={0.8} />
+        </mesh>
+        {/* Arch Gate framing destination (positioned cleanly above ground, non-overlapping with horizon banners) */}
+        <mesh position={[0, 2.2, -2.2]}>
+          <torusGeometry args={[3.4, 0.14, 12, 36, Math.PI]} />
+          <meshStandardMaterial color={config.primaryColor} emissive={config.primaryColor} emissiveIntensity={1.4} />
+        </mesh>
+        <pointLight position={[0, 2.6, -1.5]} color={config.primaryColor} intensity={4.0} distance={16} />
+        <group position={[0, 6.2, -2.2]}>
+          <Text fontSize={0.34} color="#ffffff" anchorX="center" anchorY="middle" outlineWidth={0.03} outlineColor="#020617">
+            {config.arrivalStation.toUpperCase()}
+          </Text>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+/**
+ * 8-Stage Vehicle & 5-Mode Camera Choreography Rig
+ */
+function VehicleAndCameraRig({
   config,
   progress,
+  cameraMode,
+  steering,
+  lateralX,
+  throttle,
   mouseOffset,
   reducedMotion = false,
 }: TransportationSceneProps) {
   const { camera } = useThree();
   const currentPos = useRef(new THREE.Vector3(...config.cameraStart));
-  const currentLookAt = useRef(new THREE.Vector3(0, 0, -10));
+  const currentLookAt = useRef(new THREE.Vector3(0, 0.6, -4));
+  const vehicleGroupRef = useRef<THREE.Group>(null);
+
+  const stageInfo = getJourneyStage(progress);
+  const stage = stageInfo.id;
 
   const headlightTarget = useMemo(() => {
     const t = new THREE.Object3D();
-    t.position.set(0, -0.4, -35);
+    t.position.set(0, -0.3, -38);
     return t;
   }, []);
 
-  useFrame((_, delta) => {
-    // Total forward travel displacement
-    const travelDistance = 35;
-    const vehicleZ = -progress * travelDistance;
+  // Calculate vehicle Z position across the 8 stages:
+  // Stage 1 (VEHICLE_ARRIVAL): approaches from z = +8 to z = 0
+  // Stages 2-4 (BOARDING, ENTRY, RIDING): parked at z = 0
+  // Stage 5 (JOURNEY): travels smoothly from z = 0 to z = -35
+  // Stages 6-8 (ARRIVAL, EXIT, REVEAL): docks smoothly at z = -35
+  let vehicleZ = 0;
+  let vehicleX = 0;
 
-    // 4-Phase Camera Trajectory Offset
-    let arcOffsetX: number;
-    let arcOffsetY: number;
-    let arcOffsetZ: number;
+  if (stage === 'VEHICLE_ARRIVAL') {
+    const ease = THREE.MathUtils.smoothstep(stageInfo.stageProgress, 0, 1);
+    vehicleZ = THREE.MathUtils.lerp(7.5, 0, ease);
+    vehicleX = 0;
+  } else if (stage === 'BOARDING' || stage === 'ENTRY' || stage === 'RIDING') {
+    vehicleZ = 0;
+    vehicleX = 0;
+  } else if (stage === 'JOURNEY') {
+    const ease = THREE.MathUtils.smoothstep(stageInfo.stageProgress, 0, 1);
+    vehicleZ = -ease * 35;
+    vehicleX = lateralX;
+  } else {
+    // ARRIVAL, EXIT, DESTINATION_REVEAL
+    vehicleZ = -35;
+    vehicleX = THREE.MathUtils.lerp(lateralX, 0, Math.min(1, stageInfo.stageProgress * 2));
+  }
 
-    if (progress < 0.24) {
-      // Phase 1 (0–1.2s): Reveal from slight side 3/4 angle, easing into tail chase
-      const p1 = progress / 0.24; // 0 to 1
-      arcOffsetX = (1 - p1) * 1.8;
-      arcOffsetY = (1 - p1) * 0.7;
-      arcOffsetZ = 1.2;
-    } else if (progress < 0.50) {
-      // Phase 2 (1.2–2.5s): Acceleration run, camera pulls back and expands FOV
-      const p2 = (progress - 0.24) / 0.26;
-      arcOffsetX = 0;
-      arcOffsetY = p2 * 0.3;
-      arcOffsetZ = 0.6 + p2 * 0.8;
-    } else if (progress < 0.76) {
-      // Phase 3 (2.5–3.8s): Main cinematic dynamic arc! Gentle side sweep demonstrating 3D depth
-      const p3 = (progress - 0.50) / 0.26;
-      arcOffsetX = Math.sin(p3 * Math.PI) * 2.4;
-      arcOffsetY = 0.3 + Math.sin(p3 * Math.PI) * 0.45;
-      arcOffsetZ = 1.4 - p3 * 0.4;
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+
+    // Effective camera mode: auto-choreograph boarding/exit unless user actively switched mode during journey
+    const effectiveMode: CameraMode =
+      stage === 'VEHICLE_ARRIVAL' || stage === 'BOARDING' || stage === 'ENTRY'
+        ? cameraMode === 'cockpit' || cameraMode === 'interior'
+          ? cameraMode
+          : 'cinematic'
+        : stage === 'ARRIVAL' || stage === 'EXIT' || stage === 'DESTINATION_REVEAL'
+        ? cameraMode === 'cockpit' || cameraMode === 'interior'
+          ? cameraMode
+          : 'arrival'
+        : cameraMode;
+
+    const targetPos = new THREE.Vector3();
+    const targetLook = new THREE.Vector3();
+
+    const headingYaw = -steering * 0.25;
+    const sinY = Math.sin(headingYaw);
+    const cosY = Math.cos(headingYaw);
+
+    if (effectiveMode === 'cockpit') {
+      // 1st-Person Cockpit Camera inside vehicle looking forward along heading
+      const [cx, cy, cz] = config.cockpitCamOffset;
+      targetPos.set(vehicleX + cx, cy, vehicleZ + cz);
+      targetLook.set(
+        vehicleX + sinY * 14 + (reducedMotion ? 0 : mouseOffset.x * 1.2),
+        cy - 0.1 + (reducedMotion ? 0 : -mouseOffset.y * 0.8),
+        vehicleZ - cosY * 14
+      );
+    } else if (effectiveMode === 'interior') {
+      // Passenger Interior Camera looking out over rider & side scenery
+      const [ix, iy, iz] = config.interiorCamOffset;
+      targetPos.set(vehicleX + ix, iy, vehicleZ + iz);
+      targetLook.set(
+        vehicleX - ix * 1.5 + sinY * 8,
+        iy - 0.05,
+        vehicleZ - 8
+      );
+    } else if (effectiveMode === 'cinematic') {
+      // Cinematic Side-Tracking Camera
+      const sideSign = stage === 'BOARDING' || stage === 'ENTRY' ? -1 : 1;
+      const sweep = stage === 'JOURNEY' ? Math.sin(t * 0.8) * 1.4 : 0;
+      targetPos.set(
+        vehicleX + sideSign * (3.6 + sweep),
+        1.75,
+        vehicleZ + (stage === 'VEHICLE_ARRIVAL' ? -3.2 : 2.8)
+      );
+      targetLook.set(vehicleX, 0.55, vehicleZ - 0.6);
+    } else if (effectiveMode === 'arrival') {
+      // Arrival Hero Framing Camera
+      targetPos.set(vehicleX - 2.6, 2.2, vehicleZ + 4.4);
+      targetLook.set(vehicleX, 0.7, vehicleZ - 1.8);
     } else {
-      // Phase 4 (3.8–5.0s): Approach destination, decelerate & center
-      const p4 = (progress - 0.76) / 0.24;
-      arcOffsetX = 0;
-      arcOffsetY = (1 - p4) * 0.3;
-      arcOffsetZ = (1 - p4) * 0.9;
+      // Default: 3rd-Person Chase Camera following vehicle position & heading
+      const chaseDist = config.id === 'certifications' ? 6.4 : 4.8;
+      const chaseHeight = config.id === 'certifications' ? 2.4 : 1.75;
+      targetPos.set(
+        vehicleX - sinY * chaseDist + (reducedMotion ? 0 : mouseOffset.x * 0.9),
+        chaseHeight + (reducedMotion ? 0 : -mouseOffset.y * 0.5),
+        vehicleZ + cosY * chaseDist
+      );
+      targetLook.set(
+        vehicleX + sinY * 6,
+        0.7,
+        vehicleZ - cosY * 8
+      );
     }
 
-    const startPos = new THREE.Vector3(...config.cameraStart);
-    const endPos = new THREE.Vector3(...config.cameraEnd);
-    const baseCam = new THREE.Vector3().lerpVectors(startPos, endPos, progress);
-
-    // Apply travel Z and arc offsets
-    baseCam.x += arcOffsetX;
-    baseCam.y += arcOffsetY;
-    baseCam.z = vehicleZ + baseCam.z + arcOffsetZ;
-
-    // Look-at point follows ahead of the vehicle
-    const targetLook = new THREE.Vector3(
-      arcOffsetX * 0.3,
-      baseCam.y * 0.4,
-      vehicleZ - 12
-    );
-
-    // Interactive mouse parallax
-    if (!reducedMotion) {
-      baseCam.x += mouseOffset.x * 1.4;
-      baseCam.y += -mouseOffset.y * 0.9;
-      targetLook.x += mouseOffset.x * 0.8;
-    }
-
-    // Smooth camera damping
-    currentPos.current.lerp(baseCam, Math.min(1, delta * 4.5));
-    currentLookAt.current.lerp(targetLook, Math.min(1, delta * 5.0));
+    // Smooth camera damping (no sudden jumps)
+    const damp = Math.min(1, delta * 4.5);
+    currentPos.current.lerp(targetPos, damp);
+    currentLookAt.current.lerp(targetLook, Math.min(1, delta * 5.2));
 
     camera.position.copy(currentPos.current);
     camera.lookAt(currentLookAt.current);
   });
 
-  const vehicleZ = -progress * 35;
-  // Dynamic throttle: 0-1.2s ramping up, 1.2-3.8s full speed, 3.8-5.0s smooth landing deceleration
-  const throttle = progress < 0.24 ? 0.4 + (progress / 0.24) * 0.6 : progress < 0.76 ? 1.0 : 0.5 - (progress - 0.76) * 2 * 0.3;
+  // Hide rider head/body in 1st-person cockpit mode so view stays clear
+  const showRider = cameraMode !== 'cockpit';
 
   return (
-    <group position={[0, 0, vehicleZ]}>
-      {/* Target for vehicle forward spotlights */}
-      <primitive object={headlightTarget} />
+    <>
+      <StationPlatforms config={config} />
 
-      {/* 1. Forward High-Power Projector Headlight / Searchlight Rig */}
-      <spotLight
-        position={[0, 0.4, -1.8]}
-        target={headlightTarget}
-        intensity={config.id === 'education' ? 8.5 : config.id === 'projects' ? 9.0 : config.id === 'experience' ? 7.5 : 6.0}
-        angle={Math.PI / 4.6}
-        penumbra={0.7}
-        distance={65}
-        color={config.id === 'education' ? '#38bdf8' : config.id === 'core-skills' ? '#fef08a' : config.id === 'projects' ? '#ffffff' : '#ffffff'}
-        castShadow
-      />
+      <group ref={vehicleGroupRef} position={[vehicleX, 0, vehicleZ]}>
+        <primitive object={headlightTarget} />
 
-      {/* 2. 3-Point Vehicle Radiance Light Rig */}
-      <pointLight position={[0, 3.5, -3.5]} intensity={3.5} distance={18} color="#ffffff" />
-      <pointLight position={[-3.5, 1.5, 0]} intensity={2.4} distance={14} color={config.primaryColor} />
-      <pointLight position={[3.5, 2.0, 3.0]} intensity={2.6} distance={14} color={config.accentColor || '#ffffff'} />
-      <pointLight position={[0, -1.5, 0]} intensity={2.0} distance={10} color={config.glowColor || config.primaryColor} />
+        {/* Forward Projector Searchlight / Headlight */}
+        <spotLight
+          position={[0, 0.7, -1.6]}
+          target={headlightTarget}
+          intensity={config.id === 'education' ? 9.0 : 6.5}
+          angle={Math.PI / 4.2}
+          penumbra={0.65}
+          distance={65}
+          color={config.id === 'education' ? '#38bdf8' : '#ffffff'}
+          castShadow
+        />
 
-      <VehicleRenderer
-        tabId={config.id}
-        throttle={throttle}
-        banking={mouseOffset}
-        reducedMotion={reducedMotion}
-      />
-    </group>
+        {/* 3-Point Vehicle Lighting */}
+        <pointLight position={[0, 3.2, -2.5]} intensity={3.2} distance={16} color="#ffffff" />
+        <pointLight position={[-3.2, 1.5, 0]} intensity={2.2} distance={14} color={config.primaryColor} />
+        <pointLight position={[3.2, 1.8, 2.5]} intensity={2.4} distance={14} color={config.accentColor} />
+
+        {/* Dedicated Lazy-Loaded GLB Vehicle with AnimationMixer */}
+        <GLBVehicleRenderer
+          config={config}
+          stage={stage}
+          stageProgress={stageInfo.stageProgress}
+          throttle={throttle}
+          steering={steering}
+          banking={mouseOffset}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* Synchronized Explorer/Pilot Avatar */}
+        {showRider && (
+          <RiderAvatar3D
+            stage={stage}
+            stageProgress={stageInfo.stageProgress}
+            posture={config.riderPosture}
+            seatOffset={config.seatOffset}
+            boardingSideOffset={config.boardingSideOffset}
+            steering={steering}
+            primaryColor={config.primaryColor}
+            reducedMotion={reducedMotion}
+          />
+        )}
+      </group>
+    </>
   );
 }
 
-export function TransportationScene({
-  config,
-  progress,
-  mouseOffset,
-  reducedMotion = false,
-}: TransportationSceneProps) {
-  // Section-tailored environmental lighting profiles
-  const isSpace = config.id === 'contact';
+export function TransportationScene(props: TransportationSceneProps) {
+  const { config, progress, reducedMotion = false } = props;
+
+  const isSpace = config.id === 'projects' || config.id === 'contact';
   const isCampus = config.id === 'education';
-  const isHighway = config.id === 'projects' || config.id === 'profile';
   const isSunrise = config.id === 'certifications';
   const isCanyon = config.id === 'core-skills';
 
-  const ambientIntensity = isSpace ? 0.6 : isCampus ? 1.4 : isHighway ? 1.1 : 1.2;
-  const sunIntensity = isSpace ? 3.5 : isCampus ? 3.2 : 2.8;
-  const sunColor = isSunrise ? '#fef08a' : isCanyon ? '#fed7aa' : isCampus ? '#ffffff' : '#ffffff';
+  const ambientIntensity = isSpace ? 0.75 : isCampus ? 1.35 : 1.15;
+  const sunIntensity = isSpace ? 3.2 : 2.8;
+  const sunColor = isSunrise ? '#fef08a' : isCanyon ? '#fed7aa' : '#ffffff';
   const sunPosition: [number, number, number] = isSunrise
     ? [-35, 18, -35]
     : isCampus
@@ -268,7 +329,7 @@ export function TransportationScene({
     <div className="absolute inset-0 w-full h-full" style={{ backgroundColor: config.backgroundColor }}>
       <Canvas
         shadows
-        camera={{ position: config.cameraStart, fov: 48 }}
+        camera={{ position: config.cameraStart, fov: 50 }}
         gl={{
           powerPreference: 'high-performance',
           antialias: true,
@@ -278,35 +339,24 @@ export function TransportationScene({
         }}
         dpr={[1, 1.75]}
       >
-        {/* Set explicit canvas clear color to prevent pitch-black clear */}
         <color attach="background" args={[config.backgroundColor]} />
-
-        {/* Atmospheric Fog for cinematic scale & visible horizon */}
         <fog attach="fog" args={[config.fogColor, config.fogNear, config.fogFar]} />
 
-        {/* Global Multi-Source Environmental Lighting Rig */}
         <ambientLight intensity={ambientIntensity} color={config.primaryColor} />
-        <hemisphereLight groundColor={config.backgroundColor} color="#ffffff" intensity={isSpace ? 0.45 : 0.9} />
+        <hemisphereLight groundColor={config.backgroundColor} color="#ffffff" intensity={isSpace ? 0.5 : 0.9} />
         <directionalLight
           position={sunPosition}
           intensity={sunIntensity}
           color={sunColor}
           castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-bias={-0.0001}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-bias={-0.0002}
         />
-        <directionalLight position={[-20, -10, -20]} intensity={1.2} color={config.accentColor || config.primaryColor} />
+        <directionalLight position={[-20, -10, -20]} intensity={1.1} color={config.accentColor} />
 
-        {/* 1. Camera Flight, 3-Point Light Rig & 3D Vehicle */}
-        <CinematicCameraRig
-          config={config}
-          progress={progress}
-          mouseOffset={mouseOffset}
-          reducedMotion={reducedMotion}
-        />
+        <VehicleAndCameraRig {...props} />
 
-        {/* 2. Themed 3D Environment with Depth Layers */}
         <EnvironmentRenderer
           tabId={config.id}
           progress={progress}

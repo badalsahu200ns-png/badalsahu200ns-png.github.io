@@ -117,12 +117,15 @@ export function GameTitleScreen({
   const [isVideoError, setIsVideoError] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
+  const initialVolumeRef = useRef(volume);
+  const initialMutedRef = useRef(isMuted);
+
   // Automatically play welcome.mp4 once when the landing screen becomes active (not while on the initial entry screen)
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    video.volume = volume;
+    video.volume = initialVolumeRef.current;
 
     // If the landing screen is NOT active (e.g. visitor is on the initial welcome/entry screen), keep the video paused
     if (!isActive) {
@@ -133,7 +136,6 @@ export function GameTitleScreen({
       } catch {
         // ignore
       }
-      setIsPlaying(false);
       return;
     }
 
@@ -150,7 +152,7 @@ export function GameTitleScreen({
       // ignore if metadata not yet ready
     }
 
-    if (!isMuted) {
+    if (!initialMutedRef.current) {
       video.muted = false;
       const playPromise = video.play();
       if (playPromise !== undefined) {
@@ -393,20 +395,23 @@ export function GameTitleScreen({
           <div className="inline-flex flex-wrap items-center gap-2 mb-3">
             <span className="px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-mono text-xs tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(118,255,3,0.2)]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              {profileData.identityCode}
+              BADAL&apos;S WORLD 2.0
             </span>
             <span className="text-slate-400 font-mono text-xs">
-              // CAREER WORLD
+              // {profileData.identityCode}
             </span>
-            <span className="px-2.5 py-1 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 font-mono text-xs tracking-wider">
-              PILOT: {(visitorName || 'PILOT').toUpperCase()}
+            <span className="px-2.5 py-1 rounded border border-amber-500/30 bg-amber-500/10 text-amber-300 font-mono text-xs tracking-wider">
+              WELCOME ABOARD, {(visitorName || 'SPACE EXPLORER').toUpperCase()}
             </span>
             <DeploymentStatusBadge align="left" />
           </div>
 
-          {/* Subtitle: Professional Operating System */}
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-slate-400 mb-2">
-            BADAL // PROFESSIONAL OPERATING SYSTEM
+          {/* Subtitle: The Interactive Professional Universe */}
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400 mb-1">
+            WELCOME TO BADAL&apos;S WORLD &bull; YOUR JOURNEY STARTS HERE.
+          </p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400 mb-2">
+            THE INTERACTIVE PROFESSIONAL UNIVERSE
           </p>
 
           {/* Main Confident Name: BADAL KUMAR SAHU */}
@@ -445,10 +450,10 @@ export function GameTitleScreen({
 
           {/* Contextual Preview of Currently Selected Menu Item */}
           <div className="hidden sm:flex items-center gap-2.5 p-3 rounded-lg border border-white/[0.08] bg-black/40 font-mono text-xs text-slate-300 mb-6">
-            <span className="text-emerald-400 font-bold tracking-wider">
+            <span className="text-emerald-400 font-bold tracking-wider whitespace-nowrap shrink-0">
               [ {activeItem.number} ]
             </span>
-            <span className="text-white font-semibold">
+            <span className="text-white font-semibold whitespace-nowrap shrink-0">
               {activeItem.label}:
             </span>
             <span className="text-slate-400 truncate">
@@ -503,16 +508,16 @@ export function GameTitleScreen({
             />
 
             {/* Subtle Tech Coordinates HUD Frame */}
-            <div className="absolute top-2 left-2 z-20 font-mono text-[9px] text-slate-500 tracking-widest hidden sm:block">
+            <div className="absolute -top-5 left-2 z-20 font-mono text-[9px] text-slate-500 tracking-widest hidden lg:block">
               ┌ SYS.ID // 001
             </div>
-            <div className="absolute top-2 right-2 z-20 font-mono text-[9px] text-emerald-400/80 tracking-widest hidden sm:block">
+            <div className="absolute -top-5 right-2 z-20 font-mono text-[9px] text-emerald-400/80 tracking-widest hidden lg:block">
               [WELCOME_FEED: ACTIVE] ┐
             </div>
-            <div className="absolute bottom-1 left-2 z-20 font-mono text-[9px] text-slate-500 tracking-widest hidden sm:block">
+            <div className="absolute -bottom-5 left-2 z-20 font-mono text-[9px] text-slate-500 tracking-widest hidden lg:block">
               └ LOC // INDIA
             </div>
-            <div className="absolute bottom-1 right-2 z-20 font-mono text-[9px] text-cyan-400/70 tracking-widest hidden sm:block">
+            <div className="absolute -bottom-5 right-2 z-20 font-mono text-[9px] text-cyan-400/70 tracking-widest hidden lg:block">
               [STATUS: TRANSMITTING] ┘
             </div>
 
@@ -543,6 +548,7 @@ export function GameTitleScreen({
                   playsInline
                   preload="auto"
                   onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
                   onEnded={() => {
                     // Play once per page visit: stop at final frame
                     setIsPlaying(false);

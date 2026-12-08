@@ -8,6 +8,12 @@ export default {
     extend: {
       colors: {
         void: '#05070a',
+        obsidian: '#0a0d12',
+        titanium: '#cbd5e1',
+        amber: {
+          DEFAULT: '#f59e0b',
+          dim: 'rgba(245, 158, 11, 0.12)',
+        },
         accent: {
           DEFAULT: '#76ff03',
           hover: '#64dd17',

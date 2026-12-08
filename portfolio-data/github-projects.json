@@ -1,5 +1,47 @@
 [
   {
+    "name": "TITAN-SMART-WATCH-Watch-Face-Design-Challenge-2026-",
+    "fullName": "badalsahu200ns-png/TITAN-SMART-WATCH-Watch-Face-Design-Challenge-2026-",
+    "description": "Titan Smart Watch Face Design Challenge 2026, A creative collection of premium analog watch faces, smartwatch OS interfaces, health dashboards, and character-inspired designs combining classic horology with modern OLED aesthetics.",
+    "githubUrl": "https://github.com/badalsahu200ns-png/TITAN-SMART-WATCH-Watch-Face-Design-Challenge-2026-",
+    "homepage": null,
+    "language": "HTML",
+    "topics": [],
+    "stars": 0,
+    "forks": 0,
+    "updatedAt": "2026-12-05T14:04:44Z",
+    "pushedAt": "2026-12-05T14:04:39Z",
+    "isArchived": false
+  },
+  {
+    "name": "apna-ghar-mitra",
+    "fullName": "badalsahu200ns-png/apna-ghar-mitra",
+    "description": "Voice-first AI-powered real estate business partner for lead management, property matching, appointments, follow-ups and sales intelligence.",
+    "githubUrl": "https://github.com/badalsahu200ns-png/apna-ghar-mitra",
+    "homepage": "https://apna-ghar-mitra.vercel.app",
+    "language": "Python",
+    "topics": [],
+    "stars": 0,
+    "forks": 0,
+    "updatedAt": "2026-11-28T19:31:43Z",
+    "pushedAt": "2026-11-28T21:09:28Z",
+    "isArchived": false
+  },
+  {
+    "name": "pranvyra-urban-air-quality-assistant",
+    "fullName": "badalsahu200ns-png/pranvyra-urban-air-quality-assistant",
+    "description": "AI-powered urban air quality intelligence and family protection platform for India, featuring real-time air quality insights, pollution-aware recommendations, household planning, and evidence-based decision support.",
+    "githubUrl": "https://github.com/badalsahu200ns-png/pranvyra-urban-air-quality-assistant",
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": [],
+    "stars": 0,
+    "forks": 0,
+    "updatedAt": "2026-11-25T08:42:58Z",
+    "pushedAt": "2026-11-29T16:52:35Z",
+    "isArchived": false
+  },
+  {
     "name": "AICTE-AI-Grant-And-Funding-Finder-For-Startups",
     "fullName": "badalsahu200ns-png/AICTE-AI-Grant-And-Funding-Finder-For-Startups",
     "description": "AI-powered startup funding discovery platform using IBM Granite and IBM Cloud. Aggregates grants, analyzes eligibility, delivers personalized funding recommendations, extracts application requirements, and generates evidence-backed proposal drafts through an intelligent multi-agent architecture.",

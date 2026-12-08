@@ -230,6 +230,7 @@ class SoundEngine {
    * Dynamically adjusts playbackRate and filter resonance based on vehicle speed/throttle.
    */
   public updateVehicleThrottle(throttle: number, _progress: number) {
+    void _progress;
     if (!this.currentVehicle || !this.ctx) return;
     const { sourceNode, filterNode, manifest } = this.currentVehicle;
     const now = this.ctx.currentTime;

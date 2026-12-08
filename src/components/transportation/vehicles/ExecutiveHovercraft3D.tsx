@@ -33,16 +33,21 @@ export function ExecutiveHovercraft3D({
   const carbonMap = useMemo(() => getCarbonFiberTexture(), []);
   const brushedMetalMap = useMemo(() => getBrushedMetalTexture(), []);
 
-  // Air-cushion ground spray dust particles
+  // Air-cushion ground spray dust particles (deterministic PRNG)
   const sprayParticles = useMemo(() => {
     const count = 120;
     const positions = new Float32Array(count * 3);
+    let seed = 104729;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
-      const radius = 0.8 + Math.random() * 0.9;
+      const radius = 0.8 + rand() * 0.9;
       positions[i * 3] = Math.cos(angle) * radius;
-      positions[i * 3 + 1] = -0.38 + (Math.random() - 0.5) * 0.08;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 3.0;
+      positions[i * 3 + 1] = -0.38 + (rand() - 0.5) * 0.08;
+      positions[i * 3 + 2] = (rand() - 0.5) * 3.0;
     }
     return positions;
   }, []);

@@ -164,10 +164,16 @@
     },
     {
       "id": "dev-tools",
-      "name": "DEVELOPMENT & TOOLS",
+      "name": "SOFTWARE DEVELOPMENT & TOOLS",
       "skills": [
+        "React",
+        "TypeScript",
+        "Python",
+        "FastAPI",
         "Streamlit",
         "GitHub",
+        "Core Java",
+        "Database Systems",
         "Salesforce",
         "CRM Platforms"
       ]

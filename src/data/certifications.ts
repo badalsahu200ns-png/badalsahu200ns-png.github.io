@@ -1,18 +1,32 @@
-export interface CertificationRecord {
-  id: string;
-  itemNumber: number;
-  title: string;
-  name: string; // compatibility with existing components
-  issuer: string;
-  credentialId: string | null;
-  url: string;
-  verificationUrl: string; // compatibility
-  credentialUrl: string; // compatibility
-  categories: string[];
-  category: string; // primary category for compatibility
-  statusLabel: string;
-  issueDate?: string;
-}
+import rawCertificationsJson from '../../portfolio-data/certifications.json';
+
+export const GOOGLE_CLOUD_PUBLIC_PROFILE_URL =
+  'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717';
+
+export type CredentialType =
+  | 'Course Certificate'
+  | 'Specialization'
+  | 'Job Simulation'
+  | 'Skill Badge'
+  | 'Professional Certification'
+  | 'Hackathon Credential';
+
+export const ISSUER_FILTERS = [
+  'ALL CREDENTIALS',
+  'GOOGLE',
+  'GOOGLE CLOUD',
+  'COURSERA',
+  'FORAGE',
+  'ANTHROPIC',
+  'ORACLE',
+  'IBM',
+  'CISCO',
+  'LINKEDIN',
+  'ONEROADMAP',
+  'OTHER',
+] as const;
+
+export type IssuerFilter = (typeof ISSUER_FILTERS)[number];
 
 export const CERTIFICATION_CATEGORIES = [
   'All Credentials',
@@ -27,469 +41,213 @@ export const CERTIFICATION_CATEGORIES = [
 
 export type CertificationCategory = (typeof CERTIFICATION_CATEGORIES)[number];
 
-export const certificationsDataList: CertificationRecord[] = [
-  {
-    id: 'coursera-marketing-mix-fundamentals',
-    itemNumber: 1,
-    title: 'Marketing Mix Fundamentals',
-    name: 'Marketing Mix Fundamentals',
-    issuer: 'Coursera',
-    credentialId: 'RCX2LSTVXA67',
-    url: 'https://www.coursera.org/account/accomplishments/verify/RCX2LSTVXA67',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/verify/RCX2LSTVXA67',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/RCX2LSTVXA67',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-channel-management-retailing',
-    itemNumber: 2,
-    title: 'Channel Management and Retailing',
-    name: 'Channel Management and Retailing',
-    issuer: 'Coursera',
-    credentialId: '6HMR2FV745A3',
-    url: 'https://www.coursera.org/account/accomplishments/verify/6HMR2FV745A3',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/verify/6HMR2FV745A3',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/verify/6HMR2FV745A3',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'google-digital-marketing',
-    itemNumber: 3,
-    title: 'Google Digital Marketing',
-    name: 'Google Digital Marketing',
-    issuer: 'Google',
-    credentialId: 'N7G VCG L9K',
-    url: 'https://drive.google.com/file/d/1-5p998ijAAdoxcrnHfOow1HYIxoPxvcw/view?usp=drivesdk',
-    verificationUrl: 'https://drive.google.com/file/d/1-5p998ijAAdoxcrnHfOow1HYIxoPxvcw/view?usp=drivesdk',
-    credentialUrl: 'https://drive.google.com/file/d/1-5p998ijAAdoxcrnHfOow1HYIxoPxvcw/view?usp=drivesdk',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Record Available',
-  },
-  {
-    id: 'coursera-successful-negotiation',
-    itemNumber: 4,
-    title: 'Successful Negotiation: Essential Strategies and Skills',
-    name: 'Successful Negotiation: Essential Strategies and Skills',
-    issuer: 'Coursera',
-    credentialId: 'MMVS4SPCXEVT',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/MMVS4SPCXEVT',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/MMVS4SPCXEVT',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/MMVS4SPCXEVT',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-international-b2b-marketing',
-    itemNumber: 5,
-    title: 'International B2B Marketing',
-    name: 'International B2B Marketing',
-    issuer: 'Coursera',
-    credentialId: 'DT39HP59RMMD',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/DT39HP59RMMD',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/DT39HP59RMMD',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/DT39HP59RMMD',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-intro-to-artificial-intelligence',
-    itemNumber: 6,
-    title: 'Introduction to Artificial Intelligence',
-    name: 'Introduction to Artificial Intelligence',
-    issuer: 'Coursera',
-    credentialId: 'SJP77PNWPW9Q',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/SJP77PNWPW9Q',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/SJP77PNWPW9Q',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/SJP77PNWPW9Q',
-    categories: ['Artificial Intelligence & Generative AI'],
-    category: 'Artificial Intelligence & Generative AI',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-marketing-analytics',
-    itemNumber: 7,
-    title: 'Marketing Analytics',
-    name: 'Marketing Analytics',
-    issuer: 'Coursera',
-    credentialId: 'E58C37P3BFQ3',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/E58C37P3BFQ3',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/E58C37P3BFQ3',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/E58C37P3BFQ3',
-    categories: ['Marketing & Business', 'Data Analytics & Excel'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-customer-analytics',
-    itemNumber: 8,
-    title: 'Customer Analytics',
-    name: 'Customer Analytics',
-    issuer: 'Coursera',
-    credentialId: 'WRUELYD2V6BP',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/WRUELYD2V6BP',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/WRUELYD2V6BP',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/WRUELYD2V6BP',
-    categories: ['Marketing & Business', 'Data Analytics & Excel'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'coursera-corporate-commercial-law',
-    itemNumber: 9,
-    title: 'Corporate & Commercial Law I: Contracts & Employment Law',
-    name: 'Corporate & Commercial Law I: Contracts & Employment Law',
-    issuer: 'Coursera',
-    credentialId: 'KH9RMGH5VDLX',
-    url: 'https://www.coursera.org/account/accomplishments/certificate/KH9RMGH5VDLX',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/certificate/KH9RMGH5VDLX',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/certificate/KH9RMGH5VDLX',
-    categories: ['Law & Professional Development'],
-    category: 'Law & Professional Development',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'ksu-six-sigma-principles',
-    itemNumber: 10,
-    title: 'Six Sigma Principles',
-    name: 'Six Sigma Principles',
-    issuer: 'Kennesaw State University',
-    credentialId: '7JJSRPCE9FS9',
-    url: 'https://www.coursera.org/account/accomplishments/records/7JJSRPCE9FS9',
-    verificationUrl: 'https://www.coursera.org/account/accomplishments/records/7JJSRPCE9FS9',
-    credentialUrl: 'https://www.coursera.org/account/accomplishments/records/7JJSRPCE9FS9',
-    categories: ['Marketing & Business', 'Law & Professional Development'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'forage-bcg-strategy-consulting',
-    itemNumber: 11,
-    title: 'BCG - Strategy Consulting Job Simulation',
-    name: 'BCG - Strategy Consulting Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'iTcQizASwxFDoaytC',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/ntTvo6ru6Tq3A2JPq_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746781175094_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/ntTvo6ru6Tq3A2JPq_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746781175094_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/ntTvo6ru6Tq3A2JPq_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746781175094_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-bcg-intro-to-strategy-consulting',
-    itemNumber: 12,
-    title: 'BCG - Introduction to Strategy Consulting Job Simulation',
-    name: 'BCG - Introduction to Strategy Consulting Job Simulation',
-    issuer: 'Forage',
-    credentialId: '9ChMRcoGsXSTHNTdL',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/4Rfzeut8gXmNwfxXv_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746780123046_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/4Rfzeut8gXmNwfxXv_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746780123046_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/SKZxezskWgmFjRvj9/4Rfzeut8gXmNwfxXv_SKZxezskWgmFjRvj9_qiN9y9TA8ECZQH4z5_1746780123046_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-deloitte-data-analytics',
-    itemNumber: 13,
-    title: 'Deloitte Australia - Data Analytics Job Simulation',
-    name: 'Deloitte Australia - Data Analytics Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'aWEcu38WaBNqZMQni',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1746705308348_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1746705308348_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1746705308348_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations', 'Data Analytics & Excel'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-accenture-nordics-consultant',
-    itemNumber: 14,
-    title: 'Accenture Nordics - Consultant Job Simulation',
-    name: 'Accenture Nordics - Consultant Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'qaM2oHkekbNFzwrWS',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/xhih9yFWsf6AYfngd/KJGjQRHZ6eGquTKfF_xhih9yFWsf6AYfngd_qiN9y9TA8ECZQH4z5_1746618179168_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/xhih9yFWsf6AYfngd/KJGjQRHZ6eGquTKfF_xhih9yFWsf6AYfngd_qiN9y9TA8ECZQH4z5_1746618179168_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/xhih9yFWsf6AYfngd/KJGjQRHZ6eGquTKfF_xhih9yFWsf6AYfngd_qiN9y9TA8ECZQH4z5_1746618179168_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-mastercard-advisors-consulting',
-    itemNumber: 15,
-    title: 'Mastercard - Advisors & Consulting Services Job Simulation',
-    name: 'Mastercard - Advisors & Consulting Services Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'iSMb4m7vCCna5vKHp',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/DZxgGgvMB6cEtEyJg_mfxGwGDp6WkQmtmTf_qiN9y9TA8ECZQH4z5_1746701778672_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/DZxgGgvMB6cEtEyJg_mfxGwGDp6WkQmtmTf_qiN9y9TA8ECZQH4z5_1746701778672_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/mfxGwGDp6WkQmtmTf/DZxgGgvMB6cEtEyJg_mfxGwGDp6WkQmtmTf_qiN9y9TA8ECZQH4z5_1746701778672_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-quantium-data-analytics',
-    itemNumber: 16,
-    title: 'Quantium - Data Analytics Job Simulation',
-    name: 'Quantium - Data Analytics Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'ec23RZ7ynSvK8wMTi',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/32A6DqtsbF7LbKdcq/NkaC7knWtjSbi6aYv_32A6DqtsbF7LbKdcq_qiN9y9TA8ECZQH4z5_1747307704918_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/32A6DqtsbF7LbKdcq/NkaC7knWtjSbi6aYv_32A6DqtsbF7LbKdcq_qiN9y9TA8ECZQH4z5_1747307704918_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/32A6DqtsbF7LbKdcq/NkaC7knWtjSbi6aYv_32A6DqtsbF7LbKdcq_qiN9y9TA8ECZQH4z5_1747307704918_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations', 'Data Analytics & Excel'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-tata-data-analytics',
-    itemNumber: 17,
-    title: 'Tata Group - Data Analytics Job Simulation',
-    name: 'Tata Group - Data Analytics Job Simulation',
-    issuer: 'Forage',
-    credentialId: '6XGBXz7kcPzqX6APX',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_qiN9y9TA8ECZQH4z5_1747309629134_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_qiN9y9TA8ECZQH4z5_1747309629134_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_qiN9y9TA8ECZQH4z5_1747309629134_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations', 'Data Analytics & Excel'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-accenture-australia-strategy-consulting',
-    itemNumber: 18,
-    title: 'Accenture Australia - Strategy Consulting Job Simulation',
-    name: 'Accenture Australia - Strategy Consulting Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'imMnmdFP9SfYiWSP4',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/DMrpG9KbbePZxGfSN/MD2p8dDih7zoQ9KRC_DMrpG9KbbePZxGfSN_qiN9y9TA8ECZQH4z5_1748261921110_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/DMrpG9KbbePZxGfSN/MD2p8dDih7zoQ9KRC_DMrpG9KbbePZxGfSN_qiN9y9TA8ECZQH4z5_1748261921110_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/DMrpG9KbbePZxGfSN/MD2p8dDih7zoQ9KRC_DMrpG9KbbePZxGfSN_qiN9y9TA8ECZQH4z5_1748261921110_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-deloitte-cyber',
-    itemNumber: 19,
-    title: 'Deloitte Australia - Cyber Job Simulation',
-    name: 'Deloitte Australia - Cyber Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'mxQKS4tDQJSdQ5k5P',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748326408005_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748326408005_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748326408005_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations', 'Software, Cybersecurity & Technology'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-deloitte-technology',
-    itemNumber: 20,
-    title: 'Deloitte Australia - Technology Job Simulation',
-    name: 'Deloitte Australia - Technology Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'YaP6SoJozCzKy5Yry',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/udmxiyHeqYQLkTPvf_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748331008922_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/udmxiyHeqYQLkTPvf_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748331008922_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/udmxiyHeqYQLkTPvf_9PBTqmSxAf6zZTseP_qiN9y9TA8ECZQH4z5_1748331008922_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations', 'Software, Cybersecurity & Technology'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'forage-pwc-us-management-consulting',
-    itemNumber: 21,
-    title: 'PwC US - Management Consulting Job Simulation',
-    name: 'PwC US - Management Consulting Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'pr3ZN3mrLHxCri5LY',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/CA4pBqsy4b4PdyaBP/douE8ih9jWMQ2P7sS_CA4pBqsy4b4PdyaBP_qiN9y9TA8ECZQH4z5_1748583648645_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/CA4pBqsy4b4PdyaBP/douE8ih9jWMQ2P7sS_CA4pBqsy4b4PdyaBP_qiN9y9TA8ECZQH4z5_1748583648645_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/CA4pBqsy4b4PdyaBP/douE8ih9jWMQ2P7sS_CA4pBqsy4b4PdyaBP_qiN9y9TA8ECZQH4z5_1748583648645_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'oneroadmap-excel-certification',
-    itemNumber: 22,
-    title: 'Excel Certification',
-    name: 'Excel Certification',
-    issuer: 'OneRoadmap',
-    credentialId: 'CERT-536F4B9F',
-    url: 'https://oneroadmap.io/skills/excel/certificate/CERT-536F4B9F',
-    verificationUrl: 'https://oneroadmap.io/skills/excel/certificate/CERT-536F4B9F',
-    credentialUrl: 'https://oneroadmap.io/skills/excel/certificate/CERT-536F4B9F',
-    categories: ['Data Analytics & Excel'],
-    category: 'Data Analytics & Excel',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'forage-accenture-uk-strategy-consulting',
-    itemNumber: 23,
-    title: 'Accenture UK - Strategy Consulting Job Simulation',
-    name: 'Accenture UK - Strategy Consulting Job Simulation',
-    issuer: 'Forage',
-    credentialId: 'MXAeJsWXaqXw6T4ZL',
-    url: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ovyvuqqNRQKBjNxbj/vZSN6eoncQtCPYbqz_ovyvuqqNRQKBjNxbj_qiN9y9TA8ECZQH4z5_1750156478213_completion_certificate.pdf',
-    verificationUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ovyvuqqNRQKBjNxbj/vZSN6eoncQtCPYbqz_ovyvuqqNRQKBjNxbj_qiN9y9TA8ECZQH4z5_1750156478213_completion_certificate.pdf',
-    credentialUrl: 'https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ovyvuqqNRQKBjNxbj/vZSN6eoncQtCPYbqz_ovyvuqqNRQKBjNxbj_qiN9y9TA8ECZQH4z5_1750156478213_completion_certificate.pdf',
-    categories: ['Strategy & Consulting Simulations'],
-    category: 'Strategy & Consulting Simulations',
-    statusLabel: 'Credential Document Available',
-  },
-  {
-    id: 'linkedin-marketing-strategy',
-    itemNumber: 24,
-    title: 'LinkedIn Marketing Strategy Certification',
-    name: 'LinkedIn Marketing Strategy Certification',
-    issuer: 'LinkedIn',
-    credentialId: 'erjh5bxd56av',
-    url: 'https://verify.skilljar.com/c/erjh5bxd56av',
-    verificationUrl: 'https://verify.skilljar.com/c/erjh5bxd56av',
-    credentialUrl: 'https://verify.skilljar.com/c/erjh5bxd56av',
-    categories: ['Marketing & Business'],
-    category: 'Marketing & Business',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'oneroadmap-data-analyst-certification',
-    itemNumber: 25,
-    title: 'Data Analyst Certification',
-    name: 'Data Analyst Certification',
-    issuer: 'OneRoadmap',
-    credentialId: 'CERT-F821520B',
-    url: 'https://oneroadmap.io/skills/da/certificate/CERT-F821520B',
-    verificationUrl: 'https://oneroadmap.io/skills/da/certificate/CERT-F821520B',
-    credentialUrl: 'https://oneroadmap.io/skills/da/certificate/CERT-F821520B',
-    categories: ['Data Analytics & Excel'],
-    category: 'Data Analytics & Excel',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'anthropic-ai-fluency-framework',
-    itemNumber: 26,
-    title: 'Certificate of Completion: AI Fluency Framework & Foundations',
-    name: 'Certificate of Completion: AI Fluency Framework & Foundations',
-    issuer: 'Anthropic',
-    credentialId: '9hn4e7kttj9r',
-    url: 'https://verify.skilljar.com/c/9hn4e7kttj9r',
-    verificationUrl: 'https://verify.skilljar.com/c/9hn4e7kttj9r',
-    credentialUrl: 'https://verify.skilljar.com/c/9hn4e7kttj9r',
-    categories: ['Artificial Intelligence & Generative AI'],
-    category: 'Artificial Intelligence & Generative AI',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'anthropic-claude-101',
-    itemNumber: 27,
-    title: 'Certificate of Completion: Claude 101',
-    name: 'Certificate of Completion: Claude 101',
-    issuer: 'Anthropic',
-    credentialId: '7yiy97wnu58o',
-    url: 'https://verify.skilljar.com/c/7yiy97wnu58o',
-    verificationUrl: 'https://verify.skilljar.com/c/7yiy97wnu58o',
-    credentialUrl: 'https://verify.skilljar.com/c/7yiy97wnu58o',
-    categories: ['Artificial Intelligence & Generative AI'],
-    category: 'Artificial Intelligence & Generative AI',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'oracle-agentic-ai-certified-foundations',
-    itemNumber: 28,
-    title: 'Agentic AI Certified Foundations Associate Certification',
-    name: 'Agentic AI Certified Foundations Associate Certification',
-    issuer: 'Oracle',
-    credentialId: '330350216AAI26OFA',
-    url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=5D8ED719D0F5599C3DE94A878E45C111C68108DCE52E30D3DBEEA5879E53A087',
-    verificationUrl: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=5D8ED719D0F5599C3DE94A878E45C111C68108DCE52E30D3DBEEA5879E53A087',
-    credentialUrl: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=5D8ED719D0F5599C3DE94A878E45C111C68108DCE52E30D3DBEEA5879E53A087',
-    categories: ['Artificial Intelligence & Generative AI', 'Software, Cybersecurity & Technology'],
-    category: 'Artificial Intelligence & Generative AI',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'cisco-introduction-to-cybersecurity',
-    itemNumber: 29,
-    title: 'Introduction to Cybersecurity',
-    name: 'Introduction to Cybersecurity',
-    issuer: 'Cisco',
-    credentialId: null,
-    url: 'https://www.credly.com/badges/bc2ef8fe-a4ed-4d33-b9ec-21f439b0c40c/linked_in_profile',
-    verificationUrl: 'https://www.credly.com/badges/bc2ef8fe-a4ed-4d33-b9ec-21f439b0c40c/linked_in_profile',
-    credentialUrl: 'https://www.credly.com/badges/bc2ef8fe-a4ed-4d33-b9ec-21f439b0c40c/linked_in_profile',
-    categories: ['Software, Cybersecurity & Technology'],
-    category: 'Software, Cybersecurity & Technology',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'ibm-getting-started-with-ai',
-    itemNumber: 30,
-    title: 'Getting Started with Artificial Intelligence',
-    name: 'Getting Started with Artificial Intelligence',
-    issuer: 'IBM',
-    credentialId: null,
-    url: 'https://www.credly.com/badges/53ed58f9-6af9-45a7-9d3c-36550404e094/linked_in_profile',
-    verificationUrl: 'https://www.credly.com/badges/53ed58f9-6af9-45a7-9d3c-36550404e094/linked_in_profile',
-    credentialUrl: 'https://www.credly.com/badges/53ed58f9-6af9-45a7-9d3c-36550404e094/linked_in_profile',
-    categories: ['Artificial Intelligence & Generative AI'],
-    category: 'Artificial Intelligence & Generative AI',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'google-basics-cloud-compute-skill-badge',
-    itemNumber: 31,
-    title: 'The Basics of Google Cloud Compute Skill Badge',
-    name: 'The Basics of Google Cloud Compute Skill Badge',
-    issuer: 'Google',
-    credentialId: null,
-    url: 'https://www.credly.com/badges/e59d82fa-ea9c-4b30-b3c0-5d0609219b2a/linked_in_profile',
-    verificationUrl: 'https://www.credly.com/badges/e59d82fa-ea9c-4b30-b3c0-5d0609219b2a/linked_in_profile',
-    credentialUrl: 'https://www.credly.com/badges/e59d82fa-ea9c-4b30-b3c0-5d0609219b2a/linked_in_profile',
-    categories: ['Cloud & Google Cloud'],
-    category: 'Cloud & Google Cloud',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'google-configure-service-accounts-iam',
-    itemNumber: 32,
-    title: 'Configure Service Accounts and IAM Roles for Google Cloud',
-    name: 'Configure Service Accounts and IAM Roles for Google Cloud',
-    issuer: 'Google',
-    credentialId: '28873618',
-    url: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28873618?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    verificationUrl: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28873618?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    credentialUrl: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28873618?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    categories: ['Cloud & Google Cloud', 'Software, Cybersecurity & Technology'],
-    category: 'Cloud & Google Cloud',
-    statusLabel: 'Credential Link Available',
-  },
-  {
-    id: 'google-implement-speech-language-solutions',
-    itemNumber: 33,
-    title: 'Implement Speech and Language Solutions with Pre-trained APIs',
-    name: 'Implement Speech and Language Solutions with Pre-trained APIs',
-    issuer: 'Google',
-    credentialId: '28874660',
-    url: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28874660?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    verificationUrl: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28874660?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    credentialUrl: 'https://www.skills.google/public_profiles/02f3c057-9d72-48f9-9783-b84993cac717/badges/28874660?utm_medium=social&utm_source=linkedin&utm_campaign=ql-social-share',
-    categories: ['Cloud & Google Cloud', 'Artificial Intelligence & Generative AI'],
-    category: 'Cloud & Google Cloud',
-    statusLabel: 'Credential Link Available',
-  },
-];
+export interface CertificationRecord {
+  id: string;
+  itemNumber: number;
+  title: string;
+  name: string;
+  issuer: string;
+  credentialId: string | null;
+  url: string;
+  verificationUrl: string;
+  credentialUrl: string;
+  certificateImage?: string | null;
+  categories: string[];
+  category: string;
+  credentialType: CredentialType;
+  issuerFilters: IssuerFilter[];
+  isPdf: boolean;
+  isGoogleCloudBadge: boolean;
+  statusLabel: string;
+  issueDate?: string;
+}
 
+interface RawCert {
+  id: string;
+  name: string;
+  issuer: string;
+  issueDate?: string;
+  credentialId?: string | null;
+  credentialUrl?: string | null;
+  certificateImage?: string | null;
+  verificationUrl?: string | null;
+  status?: string;
+  category: string;
+}
+
+function inferCredentialType(raw: RawCert): CredentialType {
+  const url = (raw.verificationUrl || raw.credentialUrl || '').toLowerCase();
+  const name = raw.name.toLowerCase();
+  const issuer = raw.issuer.toLowerCase();
+
+  if (issuer === 'forage' || name.includes('job simulation')) {
+    return 'Job Simulation';
+  }
+  if (name.includes('hackathon') || issuer.includes('tcs ion')) {
+    return 'Hackathon Credential';
+  }
+  if (url.includes('/specialization') || name.includes('specialization')) {
+    return 'Specialization';
+  }
+  if (
+    url.includes('skills.google') ||
+    url.includes('credly.com') ||
+    name.includes('skill badge')
+  ) {
+    return 'Skill Badge';
+  }
+  if (
+    issuer === 'oracle' ||
+    issuer === 'oneroadmap' ||
+    issuer === 'linkedin' ||
+    name.includes('certification')
+  ) {
+    return 'Professional Certification';
+  }
+  return 'Course Certificate';
+}
+
+function inferIssuerFilters(raw: RawCert): IssuerFilter[] {
+  const tags = new Set<IssuerFilter>(['ALL CREDENTIALS']);
+  const issuer = raw.issuer.toLowerCase();
+  const url = (raw.verificationUrl || raw.credentialUrl || '').toLowerCase();
+  const cat = raw.category.toLowerCase();
+
+  if (issuer === 'google') {
+    tags.add('GOOGLE');
+  }
+  if (
+    url.includes('skills.google') ||
+    cat.includes('google cloud') ||
+    raw.name.toLowerCase().includes('google cloud')
+  ) {
+    tags.add('GOOGLE CLOUD');
+  }
+  if (issuer === 'coursera' || url.includes('coursera.org')) {
+    tags.add('COURSERA');
+  }
+  if (issuer === 'forage') {
+    tags.add('FORAGE');
+  }
+  if (issuer === 'anthropic') {
+    tags.add('ANTHROPIC');
+  }
+  if (issuer === 'oracle') {
+    tags.add('ORACLE');
+  }
+  if (issuer === 'ibm') {
+    tags.add('IBM');
+  }
+  if (issuer === 'cisco') {
+    tags.add('CISCO');
+  }
+  if (issuer === 'linkedin') {
+    tags.add('LINKEDIN');
+  }
+  if (issuer === 'oneroadmap') {
+    tags.add('ONEROADMAP');
+  }
+
+  // If no specific named issuer matched besides ALL CREDENTIALS
+  const knownNamed = [
+    'GOOGLE',
+    'GOOGLE CLOUD',
+    'COURSERA',
+    'FORAGE',
+    'ANTHROPIC',
+    'ORACLE',
+    'IBM',
+    'CISCO',
+    'LINKEDIN',
+    'ONEROADMAP',
+  ];
+  const hasKnown = knownNamed.some((k) => tags.has(k as IssuerFilter));
+  if (!hasKnown || issuer.includes('kennesaw') || issuer.includes('tcs') || issuer.includes('mckinsey')) {
+    tags.add('OTHER');
+  }
+
+  return Array.from(tags);
+}
+
+function inferCategories(raw: RawCert): string[] {
+  const cats = new Set<string>([raw.category]);
+  const lowerName = raw.name.toLowerCase();
+  if (lowerName.includes('analytics') || lowerName.includes('excel')) {
+    cats.add('Data Analytics & Excel');
+  }
+  if (
+    lowerName.includes('ai') ||
+    lowerName.includes('prompt') ||
+    lowerName.includes('gemini') ||
+    lowerName.includes('claude')
+  ) {
+    cats.add('Artificial Intelligence & Generative AI');
+  }
+  if (lowerName.includes('google cloud') || (raw.verificationUrl || '').includes('skills.google')) {
+    cats.add('Cloud & Google Cloud');
+  }
+  if (lowerName.includes('cyber') || lowerName.includes('hackathon') || lowerName.includes('website')) {
+    cats.add('Software, Cybersecurity & Technology');
+  }
+  return Array.from(cats);
+}
+
+function normalizeUrlForDedup(url: string): string {
+  return url.split('?')[0].trim().toLowerCase();
+}
+
+function buildDeduplicatedCertifications(): CertificationRecord[] {
+  const rawList = rawCertificationsJson as RawCert[];
+  const seenIds = new Set<string>();
+  const seenUrls = new Set<string>();
+  const result: CertificationRecord[] = [];
+
+  for (const raw of rawList) {
+    const url = (raw.verificationUrl || raw.credentialUrl || '').trim();
+    const normUrl = normalizeUrlForDedup(url);
+    const credId = raw.credentialId ? raw.credentialId.trim().toLowerCase() : null;
+
+    if (credId && seenIds.has(credId)) continue;
+    if (normUrl && seenUrls.has(normUrl)) continue;
+
+    if (credId) seenIds.add(credId);
+    if (normUrl) seenUrls.add(normUrl);
+
+    const isPdf = normUrl.endsWith('.pdf');
+    const isGoogleCloudBadge =
+      normUrl.includes('skills.google') ||
+      raw.category === 'Cloud & Google Cloud' ||
+      raw.name.toLowerCase().includes('google cloud');
+    const credentialType = inferCredentialType(raw);
+
+    result.push({
+      id: raw.id,
+      itemNumber: result.length + 1,
+      title: raw.name,
+      name: raw.name,
+      issuer: raw.issuer,
+      credentialId: raw.credentialId || null,
+      url,
+      verificationUrl: url,
+      credentialUrl: url,
+      certificateImage: raw.certificateImage || null,
+      categories: inferCategories(raw),
+      category: raw.category,
+      credentialType,
+      issuerFilters: inferIssuerFilters(raw),
+      isPdf,
+      isGoogleCloudBadge,
+      statusLabel: isPdf
+        ? 'PDF Certificate Available'
+        : isGoogleCloudBadge
+        ? 'Google Cloud Badge'
+        : credentialType,
+      issueDate: raw.issueDate || '',
+    });
+  }
+
+  return result;
+}
+
+export const certificationsDataList: CertificationRecord[] = buildDeduplicatedCertifications();
 export const certifications = certificationsDataList;

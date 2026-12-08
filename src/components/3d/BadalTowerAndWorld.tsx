@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,6 +7,14 @@ interface BadalTowerAndWorldProps {
   landingProgress: number; // 0 (start descent) to 1.0 (touched down)
   worldActive: boolean;
   reducedMotion?: boolean;
+}
+
+function seededRandom(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
 }
 
 export function BadalTowerAndWorld({
@@ -25,6 +33,7 @@ export function BadalTowerAndWorld({
 
   // Instanced skyscrapers for Central Megacity
   const buildingData = useMemo(() => {
+    const rand = seededRandom(1001);
     const count = 75;
     const positions: [number, number, number][] = [];
     const scales: [number, number, number][] = [];
@@ -34,13 +43,13 @@ export function BadalTowerAndWorld({
 
     for (let i = 0; i < count; i++) {
       // Clustered around center, avoiding Badal Tower's footprint at [0, 0]
-      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
-      const radius = 8 + Math.random() * 26;
+      const angle = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.3;
+      const radius = 8 + rand() * 26;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
-      const height = 4 + Math.random() * 12;
-      const width = 1.2 + Math.random() * 1.8;
-      const depth = 1.2 + Math.random() * 1.8;
+      const height = 4 + rand() * 12;
+      const width = 1.2 + rand() * 1.8;
+      const depth = 1.2 + rand() * 1.8;
 
       positions.push([x, height / 2, z]);
       scales.push([width, height, depth]);
@@ -61,11 +70,12 @@ export function BadalTowerAndWorld({
 
   // Moving light traffic stream on smart highways
   const trafficData = useMemo(() => {
+    const rand = seededRandom(2002);
     const count = 180;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const r = 7 + Math.random() * 22;
+      const angle = rand() * Math.PI * 2;
+      const r = 7 + rand() * 22;
       pos[i * 3] = Math.cos(angle) * r;
       pos[i * 3 + 1] = 0.3 + (i % 3) * 0.8; // Elevated highway levels
       pos[i * 3 + 2] = Math.sin(angle) * r;
@@ -85,11 +95,17 @@ export function BadalTowerAndWorld({
       floatingRingRef.current.position.y = 8.5 + Math.sin(time * 1.8) * 0.25;
     }
 
-    // Sky City platforms gentle buoyancy
+    // Sky City platforms gentle buoyancy + continuous orbital rotation when worldActive
     if (skyCityGroupRef.current) {
+      skyCityGroupRef.current.rotation.y += delta * (worldActive ? 0.05 : 0.015);
       skyCityGroupRef.current.children.forEach((child, idx) => {
         child.position.y += Math.sin(time * 1.5 + idx) * 0.003;
       });
+    }
+
+    // Continuous world rotation of outer city atmosphere & rings
+    if (worldGroupRef.current && worldActive) {
+      worldGroupRef.current.rotation.y = Math.sin(time * 0.08) * 0.18;
     }
 
     // Ocean surface subtle pulsation
@@ -161,6 +177,17 @@ export function BadalTowerAndWorld({
     metalness: 0.4,
     roughness: 0.5,
   }), []);
+
+  useEffect(() => {
+    return () => {
+      towerMetal.dispose();
+      towerGlass.dispose();
+      towerGlow.dispose();
+      padMetal.dispose();
+      oceanMaterial.dispose();
+      greenTechMaterial.dispose();
+    };
+  }, [towerMetal, towerGlass, towerGlow, padMetal, oceanMaterial, greenTechMaterial]);
 
   return (
     <group ref={worldGroupRef} position={[0, -2, -145]}>
