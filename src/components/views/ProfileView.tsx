@@ -163,57 +163,18 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
         ))}
       </div>
 
-      {/* 3. Authentic Portrait & Cinematic Walking Video Showcase */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8">
-        <div className="md:col-span-5 p-4 rounded-2xl border border-white/10 bg-[#080c14]/90 flex flex-col">
-          <div className="font-mono text-[11px] text-emerald-400 uppercase tracking-wider mb-3 flex items-center justify-between">
-            <span>CINEMATIC PORTRAIT</span>
-            <span className="text-slate-500">VERIFIED PHOTO</span>
-          </div>
-          <div className="relative flex-1 min-h-[260px] rounded-xl overflow-hidden border border-white/10 bg-black/50">
-            <img
-              src="/media/profile/badal-portrait.png"
-              alt="Badal Kumar Sahu Portrait"
-              className="w-full h-full object-cover object-top"
-              loading="lazy"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/media/profile/badal.png';
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="md:col-span-7 p-4 rounded-2xl border border-white/10 bg-[#080c14]/90 flex flex-col">
-          <div className="font-mono text-[11px] text-amber-300 uppercase tracking-wider mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <Play className="w-3.5 h-3.5 text-emerald-400" />
-              CINEMATIC PROFILE MOTION REEL
-            </span>
-            <span className="text-slate-500">AUTHENTIC MEDIA</span>
-          </div>
-          <div className="relative flex-1 min-h-[260px] rounded-xl overflow-hidden border border-white/10 bg-black/50">
-            {!videoError ? (
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster="/media/cinematic/badal-walking-poster.webp"
-                onError={() => setVideoError(true)}
-                className="w-full h-full object-cover object-top"
-              >
-                <source src="/media/cinematic/badal-walking.mp4" type="video/mp4" />
-                <source src="/video/WALKING VIDEO.mp4" type="video/mp4" />
-              </video>
-            ) : (
-              <img
-                src="/media/cinematic/badal-walking-poster.webp"
-                alt="Badal Kumar Sahu Walking Frame"
-                className="w-full h-full object-cover object-top"
-              />
-            )}
-          </div>
+      {/* 3. Portrait */}
+      <div className="mb-8 max-w-2xl">
+        <div className="relative min-h-[320px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c14]/90 sm:min-h-[420px]">
+          <img
+            src="/media/profile/badal-portrait.png"
+            alt="Badal Kumar Sahu Portrait"
+            className="absolute inset-0 h-full w-full object-cover object-top"
+            loading="lazy"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = '/media/profile/badal.png';
+            }}
+          />
         </div>
       </div>
 
@@ -243,6 +204,40 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
             </div>
           </div>
         ))}
+      </div>
+
+      {/* 5. Cinematic Walking Video */}
+      <div className="mb-8 rounded-2xl border border-white/10 bg-[#080c14]/90 p-4 sm:p-5">
+        <div className="font-mono text-[11px] text-amber-300 uppercase tracking-wider mb-3 flex items-center justify-between gap-3">
+          <span className="flex items-center gap-1.5">
+            <Play className="w-3.5 h-3.5 text-emerald-400" />
+            CINEMATIC PROFILE MOTION REEL
+          </span>
+          <span className="text-slate-500">AUTHENTIC MEDIA</span>
+        </div>
+        <div className="relative min-h-[260px] overflow-hidden rounded-xl border border-white/10 bg-black/50 sm:min-h-[420px]">
+          {!videoError ? (
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/media/cinematic/badal-walking-poster.webp"
+              onError={() => setVideoError(true)}
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            >
+              <source src="/media/cinematic/badal-walking.mp4" type="video/mp4" />
+              <source src="/video/WALKING VIDEO.mp4" type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src="/media/cinematic/badal-walking-poster.webp"
+              alt="Badal Kumar Sahu Walking Frame"
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
+          )}
+        </div>
       </div>
 
       {/* 5. Navigation CTAs */}
@@ -275,3 +270,4 @@ export function ProfileView({ onNavigateToSection, onResumeClick }: ProfileViewP
   );
 }
 export default ProfileView;
+
